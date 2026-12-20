@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{# Page title #}
+{% block title %}Create Account - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+            {# Split-screen registration card #}
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="row g-0">
+
+                    {# Left dark slate branding panel #}
+                    <div class="col-lg-5 auth-panel text-white p-5 d-none d-lg-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 fs-4 fw-bold mb-4">
+                                <i class="bi bi-briefcase-fill text-info"></i>
+                                <span>JobPortal</span>
+                            </div>
+
+                            <h3 class="fw-bold mb-3">Launch Your Career or Hire Top Talent</h3>
+                            <p class="text-white-50 small mb-4">
+                                Create one free account to unlock verified jobs, internships, and real-time application tracking.
+                            </p>
+
+                            {# Platform benefits list #}
+                            <div class="d-flex flex-column gap-3 mt-4">
+                                <div class="d-flex align-items-start gap-3">
+                                    <span class="badge accent-badge rounded-circle p-2">
+                                        <i class="bi bi-patch-check fs-6"></i>
+                                    </span>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">Verified Opportunities</h6>
+                                        <small class="text-white-50">Remote, hybrid, and on-site roles</small>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-3">
+                                    <span class="badge accent-badge rounded-circle p-2">
+                                        <i class="bi bi-lightning-charge fs-6"></i>
+                                    </span>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">Instant Profile Setup</h6>
+                                        <small class="text-white-50">Tailored workspace for your role</small>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-start gap-3">
+                                    <span class="badge accent-badge rounded-circle p-2">
+                                        <i class="bi bi-graph-up-arrow fs-6"></i>
+                                    </span>
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">Live Status Updates</h6>
+                                        <small class="text-white-50">Track every step from Pending to Hired</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Bottom security note #}
+                        <div class="small text-white-50 pt-4 border-top border-secondary border-opacity-50">
+                            <i class="bi bi-shield-check me-1 text-info"></i>Your data is encrypted and kept private
+                        </div>
+                    </div>
+
+                    {# Right registration form panel #}
+                    <div class="col-lg-7 bg-white p-4 p-md-5">
+                        <div class="mb-4">
+                            <h3 class="fw-bold text-dark mb-1">Create Account</h3>
+                            <p class="text-muted small mb-0">Choose your role and fill in your details below.</p>
+                        </div>
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+
+                            {# Non-field form errors #}
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger py-2 small">
+                                    {{ form.non_field_errors|striptags }}
+                                </div>
+                            {% endif %}
+
+                            {# Interactive neutral role selector cards #}
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small text-uppercase text-muted">I want to join as</label>
+                                <div class="row g-3">
+                                    {# Job seeker radio card #}
+                                    <div class="col-6">
+                                        <input type="radio" class="btn-check" name="role" id="role_seeker" value="0"
+                                            {% if form.role.value|stringformat:"s" != "1" %}checked{% endif %}>
+                                        <label class="role-card w-100 p-3 rounded-3 text-start h-100 d-block" for="role_seeker">
+                                            <i class="bi bi-person-workspace role-icon fs-4 d-block mb-1 text-secondary"></i>
+                                            <span class="fw-bold d-block">Job Seeker</span>
+                                            <small class="text-muted">Find jobs & internships</small>
+                                        </label>
+                                    </div>
+
+                                    {# Recruiter radio card #}
+                                    <div class="col-6">
+                                        <input type="radio" class="btn-check" name="role" id="role_recruiter" value="1"
+                                            {% if form.role.value|stringformat:"s" == "1" %}checked{% endif %}>
+                                        <label class="role-card w-100 p-3 rounded-3 text-start h-100 d-block" for="role_recruiter">
+                                            <i class="bi bi-building-add role-icon fs-4 d-block mb-1 text-secondary"></i>
+                                            <span class="fw-bold d-block">Recruiter</span>
+                                            <small class="text-muted">Post roles & hire talent</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% if form.role.errors %}
+                                    <div class="text-danger small mt-1">{{ form.role.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+
+                            {# Username and email inputs #}
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold small text-dark">
+                                        <i class="bi bi-person me-1 text-secondary"></i>Username
+                                    </label>
+                                    {{ form.username }}
+                                    {% if form.username.errors %}
+                                        <div class="text-danger small mt-1">{{ form.username.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold small text-dark">
+                                        <i class="bi bi-envelope me-1 text-secondary"></i>Email Address
+                                    </label>
+                                    {{ form.email }}
+                                    {% if form.email.errors %}
+                                        <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {# Password and confirm password inputs #}
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold small text-dark">
+                                        <i class="bi bi-lock me-1 text-secondary"></i>Password
+                                    </label>
+                                    {{ form.password1 }}
+                                    {% if form.password1.errors %}
+                                        <div class="text-danger small mt-1">{{ form.password1.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold small text-dark">
+                                        <i class="bi bi-shield-lock me-1 text-secondary"></i>Confirm Password
+                                    </label>
+                                    {{ form.password2 }}
+                                    {% if form.password2.errors %}
+                                        <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {# Submit button #}
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-dark-modern btn-lg rounded-3 fw-semibold">
+                                    <i class="bi bi-person-plus me-2"></i>Create Free Account
+                                </button>
+                            </div>
+                        </form>
+
+                        {# Login redirect link #}
+                        <p class="text-center text-muted small mt-4 mb-0">
+                            Already have an account?
+                            <a href="{% url 'login' %}" class="text-dark fw-semibold text-decoration-underline">Sign in here</a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{# Hide the default footer on this page #}
+{% block footer %}{% endblock %}

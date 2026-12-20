@@ -22,10 +22,12 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("accounts/", include("accounts.urls")),
+    # Accounts app routes
+    path("", include("accounts.urls")),
     path("jobs/", include("jobs.urls")),
     path("api/", include("api.urls")),
 ]
 
+# Serve uploaded media files during development
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+
+{# Page title #}
+{% block title %}JobPortal - Find Your Dream Job or Internship{% endblock %}
+
+{% block content %}
+
+    {# Hero banner section #}
+    <section class="hero-gradient text-white py-5">
+        <div class="container py-4">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-9">
+                    {# Highlight pill badge #}
+                    <span class="badge accent-badge rounded-pill px-3 py-2 mb-3 fw-medium">
+                        <i class="bi bi-stars me-1"></i>Verified Jobs & Internships Platform
+                    </span>
+
+                    {# Main headline #}
+                    <h1 class="display-4 fw-bold mb-3">
+                        Find Your Next Job or Internship Faster
+                    </h1>
+                    <p class="lead text-white-50 mb-4">
+                        Explore remote, hybrid, and on-site roles from top companies and track your applications in real time.
+                    </p>
+
+                    {# Search bar card #}
+                    <form action="#" method="get" class="bg-white p-2 rounded-4 shadow-lg mt-4">
+                        <div class="row g-2 align-items-center">
+                            {# Keyword input #}
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-0 text-muted">
+                                        <i class="bi bi-search"></i>
+                                    </span>
+                                    <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Job title or skill...">
+                                </div>
+                            </div>
+
+                            {# Location input #}
+                            <div class="col-md-3">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-0 text-muted">
+                                        <i class="bi bi-geo-alt"></i>
+                                    </span>
+                                    <input type="text" name="location" class="form-control border-0 shadow-none" placeholder="City or Remote">
+                                </div>
+                            </div>
+
+                            {# Job type dropdown #}
+                            <div class="col-md-3">
+                                <select name="job_type" class="form-select border-0 shadow-none text-muted">
+                                    <option value="">All Job Types</option>
+                                    <option value="full_time">Full-time</option>
+                                    <option value="internship">Internship</option>
+                                    <option value="part_time">Part-time</option>
+                                    <option value="contract">Contract</option>
+                                </select>
+                            </div>
+
+                            {# Search submit button #}
+                            <div class="col-md-2 d-grid">
+                                <button type="submit" class="btn btn-dark-modern rounded-3 py-2 fw-semibold">
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    {# Quick filter tags #}
+                    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 small">
+                        <span class="text-white-50 align-self-center me-1">Popular:</span>
+                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                            <i class="bi bi-laptop me-1"></i>Remote
+                        </a>
+                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                            <i class="bi bi-mortarboard me-1"></i>Internship
+                        </a>
+                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                            <i class="bi bi-code-slash me-1"></i>Python / Django
+                        </a>
+                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                            <i class="bi bi-briefcase me-1"></i>Full-time
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Live platform stats section #}
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                {# Active jobs stat #}
+                <div class="col-md-4">
+                    <div class="card hover-card bg-white p-4 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box">
+                                <i class="bi bi-briefcase"></i>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold mb-0">{{ total_jobs }}</h3>
+                                <p class="text-muted mb-0 small">Active Jobs & Internships</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Registered companies stat #}
+                <div class="col-md-4">
+                    <div class="card hover-card bg-white p-4 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box">
+                                <i class="bi bi-building"></i>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold mb-0">{{ total_companies }}</h3>
+                                <p class="text-muted mb-0 small">Hiring Companies</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Registered candidates stat #}
+                <div class="col-md-4">
+                    <div class="card hover-card bg-white p-4 h-100">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold mb-0">{{ total_candidates }}</h3>
+                                <p class="text-muted mb-0 small">Registered Candidates</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Explore by category section #}
+    <section class="py-4">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Explore by Category</h2>
+                    <p class="text-muted mb-0 small">Browse openings across popular domains</p>
+                </div>
+                <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                    All Jobs <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-3">
+                {% for category in categories %}
+                    <div class="col-6 col-md-3">
+                        <a href="#" class="text-decoration-none text-dark">
+                            <div class="card hover-card bg-white p-3 h-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="icon-box flex-shrink-0">
+                                        <i class="bi bi-grid"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ category.name }}</h6>
+                                        <span class="text-muted small">{{ category.job_count }} Open Roles</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="card bg-white border-0 shadow-sm p-4 text-center text-muted">
+                            <i class="bi bi-folder2-open fs-2 mb-2 text-teal"></i>
+                            <p class="mb-0">No categories available yet. Add categories from the Admin Panel.</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# Latest jobs and internships section #}
+    <section class="py-5">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">Latest Jobs & Internships</h2>
+                    <p class="text-muted mb-0 small">Fresh opportunities posted recently</p>
+                </div>
+                <a href="#" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                    Browse All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                {% for job in latest_jobs %}
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card hover-card bg-white p-4 h-100 d-flex flex-column">
+                            {# Job type and work mode badges #}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge badge-teal rounded-pill px-3 py-2 fw-medium">
+                                    {{ job.get_job_type_display }}
+                                </span>
+                                <span class="badge bg-light text-secondary border rounded-pill px-3 py-2 fw-medium">
+                                    <i class="bi bi-laptop me-1"></i>{{ job.get_work_mode_display }}
+                                </span>
+                            </div>
+
+                            {# Job title and company name #}
+                            <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-building me-1"></i>
+                                {{ job.recruiter.company_profile.company_name|default:job.recruiter.username }}
+                            </p>
+
+                            {# Location, pay, and duration metadata #}
+                            <div class="small text-secondary mb-4 d-flex flex-column gap-2">
+                                <div>
+                                    <i class="bi bi-geo-alt text-teal me-2"></i>
+                                    {{ job.location|default:"Remote" }}
+                                </div>
+                                <div>
+                                    <i class="bi bi-currency-rupee text-teal me-2"></i>
+                                    {% if job.pay_period == 'unpaid' %}
+                                        Unpaid
+                                    {% elif job.min_pay and job.max_pay %}
+                                        {{ job.min_pay }} - {{ job.max_pay }} ({{ job.get_pay_period_display }})
+                                    {% elif job.min_pay %}
+                                        {{ job.min_pay }} ({{ job.get_pay_period_display }})
+                                    {% else %}
+                                        Not Disclosed
+                                    {% endif %}
+                                </div>
+                                {% if job.duration_months %}
+                                    <div>
+                                        <i class="bi bi-clock text-teal me-2"></i>
+                                        {{ job.duration_months }} Months
+                                        {% if job.has_ppo %}
+                                            <span class="badge bg-success-subtle text-success ms-1">With PPO</span>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {# Card footer with posted time and action button #}
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar3 me-1"></i>{{ job.created_at|timesince }} ago
+                                </small>
+                                <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="card bg-white border-0 shadow-sm p-5 text-center">
+                            <div class="icon-box mx-auto mb-3">
+                                <i class="bi bi-briefcase"></i>
+                            </div>
+                            <h5 class="fw-bold">No Jobs Posted Yet</h5>
+                            <p class="text-muted small mb-0">
+                                Once recruiters post openings, the latest jobs and internships will show up here.
+                            </p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {# How it works section #}
+    <section class="py-5 bg-white border-top border-bottom">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold mb-2">How JobPortal Works</h2>
+                <p class="text-muted mb-0">Three simple steps to get hired or hire top talent</p>
+            </div>
+
+            <div class="row g-4 text-center">
+                {# Step 1 #}
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="icon-box mx-auto mb-3">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <h5 class="fw-bold">1. Create Your Profile</h5>
+                        <p class="text-muted small mb-0">
+                            Sign up as a Job Seeker or Recruiter and add your skills, education, or company info.
+                        </p>
+                    </div>
+                </div>
+
+                {# Step 2 #}
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="icon-box mx-auto mb-3">
+                            <i class="bi bi-file-earmark-arrow-up"></i>
+                        </div>
+                        <h5 class="fw-bold">2. Apply or Post Roles</h5>
+                        <p class="text-muted small mb-0">
+                            Candidates apply with PDF resumes while recruiters publish full-time or internship roles.
+                        </p>
+                    </div>
+                </div>
+
+                {# Step 3 #}
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="icon-box mx-auto mb-3">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                        <h5 class="fw-bold">3. Track & Get Hired</h5>
+                        <p class="text-muted small mb-0">
+                            Monitor live status updates from Pending to Shortlisted, Interview, and Hired.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Call to action banner for guest users #}
+    {% if not user.is_authenticated %}
+        <section class="py-5">
+            <div class="container">
+                <div class="hero-gradient text-white rounded-4 p-5 text-center shadow">
+                    <h2 class="fw-bold mb-2">Ready to Start Your Journey?</h2>
+                    <p class="text-white-50 mb-4">
+                        Join as a Job Seeker to apply for roles, or as a Recruiter to find your next hire.
+                    </p>
+                    <div class="d-flex justify-content-center flex-wrap gap-3">
+                        <a href="{% url 'register' %}" class="btn btn-light text-dark fw-semibold rounded-pill px-4 py-2">
+                            <i class="bi bi-person-plus me-1"></i>Register Free
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light fw-semibold rounded-pill px-4 py-2">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+{% endblock %}

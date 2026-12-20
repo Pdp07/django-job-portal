@@ -1,0 +1,128 @@
+/* Prevent horizontal overflow without breaking sticky navbar */
+html, body {
+    overflow-x: clip;
+}
+
+/* Global typography and background */
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+}
+
+/* Dark slate gradient for hero sections, auth panels, and footer */
+.hero-gradient,
+.auth-panel {
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+}
+
+/* Teal brand accent text and badges */
+.text-teal {
+    color: #0d9488 !important;
+}
+
+.badge-teal {
+    background-color: #f0fdfa;
+    color: #0f766e;
+    border: 1px solid #ccfbf1;
+}
+
+.accent-badge {
+    background-color: rgba(20, 184, 166, 0.18);
+    color: #2dd4bf;
+}
+
+/* Primary dark slate button */
+.btn-dark-modern {
+    background-color: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.btn-dark-modern:hover {
+    background-color: #1e293b;
+    border-color: #1e293b;
+    color: #ffffff;
+}
+
+/* Outlined dark slate button */
+.btn-outline-dark-modern {
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    background-color: transparent;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-dark-modern:hover {
+    background-color: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+/* Smooth card hover animation */
+.hover-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+}
+
+.hover-card:hover {
+    transform: translateY(-4px);
+    border-color: #cbd5e1;
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Soft teal icon wrapper */
+.icon-box {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background-color: #f0fdfa;
+    color: #0d9488;
+    font-size: 1.5rem;
+}
+
+/* Navbar styling */
+.navbar-custom {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: #334155 !important;
+}
+
+.nav-link:hover {
+    color: #0d9488 !important;
+}
+
+/* Selectable role cards on registration page */
+.role-card {
+    border: 1.5px solid #e2e8f0;
+    background-color: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.role-card:hover {
+    border-color: #94a3b8;
+    background-color: #f8fafc;
+}
+
+/* Active state for selected role card */
+.btn-check:checked + .role-card {
+    border-color: #0f172a;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.btn-check:checked + .role-card .role-icon {
+    color: #0d9488;
+}
