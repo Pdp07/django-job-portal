@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{# Page title #}
+{% block title %}Recruiter Dashboard - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Top dark slate workspace header banner #}
+    <div class="auth-panel text-white rounded-4 p-3 p-sm-4 p-md-5 mb-4 shadow-sm">
+        <div class="row align-items-center gy-3">
+            <div class="col-lg-8 d-flex align-items-center gap-3 gap-md-4">
+                {# Company logo or fallback icon #}
+                {% if company_profile.logo %}
+                    <img src="{{ company_profile.logo.url }}" alt="Company Logo"
+                         class="avatar-banner rounded-4 object-fit-cover bg-white border border-2 border-white shadow-sm flex-shrink-0">
+                {% else %}
+                    <div class="avatar-banner rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25 d-flex align-items-center justify-content-center flex-shrink-0">
+                        <i class="bi bi-building fs-3 text-white"></i>
+                    </div>
+                {% endif %}
+
+                <div class="min-w-0">
+                    <span class="badge accent-badge rounded-pill px-2 px-sm-3 py-1 py-sm-2 mb-1 mb-sm-2 fw-medium">
+                        <i class="bi bi-building me-1"></i>Recruiter Workspace
+                    </span>
+                    <h2 class="fw-bold mb-1">{{ company_profile.company_name }}</h2>
+                    <p class="text-white-50 small mb-0 d-none d-sm-block">
+                        Welcome back, {{ user.get_full_name|default:user.username }}. Manage your job openings, track status, and hire faster.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                <a href="{% url 'post_job' %}" class="btn btn-light text-dark btn-sm py-2 fw-semibold rounded-pill px-3 px-sm-4 flex-fill flex-sm-grow-0 text-center">
+                    <i class="bi bi-plus-circle me-1"></i>Post a Job
+                </a>
+                <a href="{% url 'recruiter_profile' %}" class="btn btn-outline-light btn-sm py-2 fw-medium rounded-pill px-3 flex-fill flex-sm-grow-0 text-center">
+                    <i class="bi bi-pencil-square me-1"></i>Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# KPI summary cards #}
+    <div class="row g-2 g-sm-3 g-md-4 mb-4 mb-md-5">
+        {# Total posted jobs #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ total_jobs }}</h3>
+                        <p class="text-muted small mb-0">Total Posted</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Active openings #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ active_jobs }}</h3>
+                        <p class="text-muted small mb-0">Active Jobs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Closed openings #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-pause-circle"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ closed_jobs }}</h3>
+                        <p class="text-muted small mb-0">Closed Jobs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Internships posted #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ internships_count }}</h3>
+                        <p class="text-muted small mb-0">Internships</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Posted jobs card (Table on Tablet/Desktop, Stacked Cards on Mobile) #}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="fw-bold mb-0">Recent Posted Jobs</h5>
+                <small class="text-muted">Latest openings published from your account</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'my_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                    View All ({{ total_jobs }})
+                </a>
+                <a href="{% url 'post_job' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                    <i class="bi bi-plus-lg me-1"></i>New Opening
+                </a>
+            </div>
+        </div>
+
+        {% if posted_jobs %}
+            {# Tablet & Desktop Table View #}
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th class="ps-4 py-3">Role & Location</th>
+                            <th class="py-3">Type & Mode</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3 d-none d-lg-table-cell">Posted</th>
+                            <th class="pe-4 py-3 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in posted_jobs %}
+                            <tr>
+                                {# Job title and location #}
+                                <td class="ps-4 py-3">
+                                    <div class="fw-semibold text-dark">{{ job.title }}</div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-geo-alt text-teal me-1"></i>{{ job.location|default:"Remote" }}
+                                    </small>
+                                </td>
+
+                                {# Job type and work mode badges #}
+                                <td class="py-3">
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span class="badge badge-teal rounded-pill px-2 py-1 fw-medium">
+                                            {{ job.get_job_type_display }}
+                                        </span>
+                                        <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-medium">
+                                            {{ job.get_work_mode_display }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                {# Active or closed status #}
+                                <td class="py-3">
+                                    {% if job.is_active %}
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1">Closed</span>
+                                    {% endif %}
+                                </td>
+
+                                {# Posted date (desktop only to keep tablet clean) #}
+                                <td class="py-3 small text-muted d-none d-lg-table-cell text-nowrap">
+                                    {{ job.created_at|date:"d M Y" }}
+                                </td>
+
+                                {# Quick action buttons #}
+                                <td class="pe-4 py-3 text-end text-nowrap">
+                                    <div class="d-inline-flex align-items-center gap-1">
+                                        <a href="#" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                                            <i class="bi bi-people me-1"></i>Applicants
+                                        </a>
+                                        <a href="{% url 'edit_job' job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                            <i class="bi bi-pencil me-1"></i>Edit
+                                        </a>
+                                        <form method="post" action="{% url 'toggle_job_status' job.pk %}" class="d-inline m-0">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="recruiter_dashboard">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-2"
+                                                    title="{% if job.is_active %}Close Job{% else %}Reopen Job{% endif %}">
+                                                {% if job.is_active %}
+                                                    <i class="bi bi-pause-circle"></i>
+                                                {% else %}
+                                                    <i class="bi bi-play-circle text-success"></i>
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {# Mobile Stacked Card View (< 768px) #}
+            <div class="d-md-none">
+                {% for job in posted_jobs %}
+                    <div class="mobile-list-item p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <div class="fw-bold text-dark">{{ job.title }}</div>
+                            {% if job.is_active %}
+                                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 flex-shrink-0">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 flex-shrink-0">Closed</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-geo-alt text-teal me-1"></i>{{ job.location|default:"Remote" }}
+                            &middot; {{ job.created_at|date:"d M Y" }}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <span class="badge badge-teal rounded-pill px-2 py-1 fw-medium">{{ job.get_job_type_display }}</span>
+                            <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-medium">{{ job.get_work_mode_display }}</span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="#" class="btn btn-dark-modern btn-sm rounded-pill px-3 flex-fill text-center">
+                                <i class="bi bi-people me-1"></i>Applicants
+                            </a>
+                            <a href="{% url 'edit_job' job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3 flex-fill text-center">
+                                <i class="bi bi-pencil me-1"></i>Edit
+                            </a>
+                            <form method="post" action="{% url 'toggle_job_status' job.pk %}" class="m-0">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="recruiter_dashboard">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                                        title="{% if job.is_active %}Close Job{% else %}Reopen Job{% endif %}">
+                                    {% if job.is_active %}
+                                        <i class="bi bi-pause-circle"></i>
+                                    {% else %}
+                                        <i class="bi bi-play-circle text-success"></i>
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            {# Empty state when no jobs are posted yet #}
+            <div class="p-4 p-md-5 text-center">
+                <div class="icon-box mx-auto mb-3">
+                    <i class="bi bi-briefcase"></i>
+                </div>
+                <h5 class="fw-bold mb-1">No Jobs Posted Yet</h5>
+                <p class="text-muted small mb-4">
+                    Publish your first job or internship opening to start receiving applications.
+                </p>
+                <a href="{% url 'post_job' %}" class="btn btn-dark-modern rounded-pill px-4">
+                    <i class="bi bi-plus-circle me-1"></i>Post Your First Job
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
+
+{# Slim workspace footer instead of full marketing footer #}
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Recruiter Workspace
+    </div>
+</footer>
+{% endblock %}

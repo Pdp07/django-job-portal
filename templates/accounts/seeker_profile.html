@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+
+{# Page title #}
+{% block title %}My Profile & Settings - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Back link and heading #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
+        <div>
+            <h3 class="fw-bold mb-1">Profile & Account Settings</h3>
+            <p class="text-muted small mb-0">View and update your details, resume, experience, education, and password.</p>
+        </div>
+        <a href="{% url 'seeker_dashboard' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+    </div>
+
+    <div class="row g-3 g-md-4">
+        {# Left column: Live profile preview card #}
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-lg-top" style="top: 90px;">
+                {# Dark slate card header: horizontal compact on mobile/tablet, centered on desktop #}
+                <div class="auth-panel text-white p-3 p-md-4 d-flex flex-row flex-lg-column align-items-center text-start text-lg-center gap-3 gap-lg-2">
+                    {% if profile.profile_pic %}
+                        <img src="{{ profile.profile_pic.url }}" alt="Profile Photo"
+                             class="avatar-profile rounded-circle object-fit-cover border border-2 border-white shadow-sm flex-shrink-0 mb-lg-1">
+                    {% else %}
+                        <div class="avatar-profile rounded-circle bg-white bg-opacity-10 border border-2 border-white border-opacity-25 d-inline-flex align-items-center justify-content-center flex-shrink-0 mb-lg-1">
+                            <i class="bi bi-person fs-2 text-white"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="min-w-0">
+                        <h5 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h5>
+                        <small class="text-white-50 d-block mb-1 mb-lg-2">@{{ user.username }}</small>
+                        <span class="badge accent-badge rounded-pill px-3 py-1 fw-medium">
+                            {% if profile.is_fresher %}Fresher{% else %}Experienced{% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                {# Profile details preview #}
+                <div class="card-body p-3 p-md-4">
+                    <div class="small text-secondary d-flex flex-column gap-2 mb-3">
+                        <div><i class="bi bi-envelope text-teal me-2"></i>{{ user.email }}</div>
+                        {% if profile.phone %}
+                            <div><i class="bi bi-telephone text-teal me-2"></i>{{ profile.phone }}</div>
+                        {% endif %}
+                        {% if profile.location %}
+                            <div><i class="bi bi-geo-alt text-teal me-2"></i>{{ profile.location }}</div>
+                        {% endif %}
+                    </div>
+
+                    {% if profile.bio %}
+                        <p class="small text-muted border-top pt-3 mb-3">{{ profile.bio }}</p>
+                    {% endif %}
+
+                    {# Skills preview badges #}
+                    {% if profile.skills.all %}
+                        <div class="border-top pt-3 mb-3">
+                            <div class="small fw-semibold text-dark mb-2">Skills</div>
+                            <div class="d-flex flex-wrap gap-1">
+                                {% for skill in profile.skills.all %}
+                                    <span class="badge badge-teal rounded-pill px-2 py-1 fw-normal">{{ skill.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Uploaded resume action #}
+                    <div class="border-top pt-3 mb-3">
+                        <div class="small fw-semibold text-dark mb-2">Default Resume</div>
+                        {% if profile.resume %}
+                            <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-outline-dark-modern btn-sm w-100 rounded-3">
+                                <i class="bi bi-file-earmark-pdf text-teal me-1"></i>View / Download Resume
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">No resume uploaded yet.</span>
+                        {% endif %}
+                    </div>
+
+                    {# Social links #}
+                    {% if profile.github_url or profile.linkedin_url or profile.portfolio_url %}
+                        <div class="border-top pt-3 d-flex flex-wrap gap-2">
+                            {% if profile.github_url %}
+                                <a href="{{ profile.github_url }}" target="_blank" class="btn btn-light btn-sm border rounded-pill px-3">
+                                    <i class="bi bi-github me-1"></i>GitHub
+                                </a>
+                            {% endif %}
+                            {% if profile.linkedin_url %}
+                                <a href="{{ profile.linkedin_url }}" target="_blank" class="btn btn-light btn-sm border rounded-pill px-3">
+                                    <i class="bi bi-linkedin me-1"></i>LinkedIn
+                                </a>
+                            {% endif %}
+                            {% if profile.portfolio_url %}
+                                <a href="{{ profile.portfolio_url }}" target="_blank" class="btn btn-light btn-sm border rounded-pill px-3">
+                                    <i class="bi bi-globe me-1"></i>Portfolio
+                                </a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Right column: Tabbed edit and settings panels #}
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                {# Single-line horizontal scrollable tabs on mobile #}
+                <div class="card-header bg-white border-bottom px-3 px-md-4 pt-3 pb-0">
+                    <ul class="nav nav-tabs nav-tabs-scroll border-0" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link small fw-semibold {% if active_tab == 'profile' %}active text-dark{% else %}text-muted{% endif %}"
+                                    data-bs-toggle="tab" data-bs-target="#tab-profile" type="button">
+                                <i class="bi bi-person-lines-fill me-1"></i>Edit Profile
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link small fw-semibold {% if active_tab == 'experience' %}active text-dark{% else %}text-muted{% endif %}"
+                                    data-bs-toggle="tab" data-bs-target="#tab-experience" type="button">
+                                <i class="bi bi-briefcase me-1"></i>Experience ({{ experiences.count }})
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link small fw-semibold {% if active_tab == 'education' %}active text-dark{% else %}text-muted{% endif %}"
+                                    data-bs-toggle="tab" data-bs-target="#tab-education" type="button">
+                                <i class="bi bi-mortarboard me-1"></i>Education ({{ educations.count }})
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link small fw-semibold {% if active_tab == 'security' %}active text-dark{% else %}text-muted{% endif %}"
+                                    data-bs-toggle="tab" data-bs-target="#tab-security" type="button">
+                                <i class="bi bi-shield-lock me-1"></i>Security
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-3 p-md-4 tab-content">
+
+                    {# TAB 1: Personal Info, Photo, Skills & Resume #}
+                    <div class="tab-pane fade {% if active_tab == 'profile' %}show active{% endif %}" id="tab-profile">
+                        <form method="post" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="profile">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">First Name</label>
+                                    {{ name_form.first_name }}
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">Last Name</label>
+                                    {{ name_form.last_name }}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Profile Photo</label>
+                                    {{ profile_form.profile_pic }}
+                                    {% if profile_form.profile_pic.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.profile_pic.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Resume (PDF / DOC)</label>
+                                    {{ profile_form.resume }}
+                                    {% if profile_form.resume.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.resume.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Phone Number</label>
+                                    {{ profile_form.phone }}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Location</label>
+                                    {{ profile_form.location }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Bio / About Me</label>
+                                {{ profile_form.bio }}
+                            </div>
+
+                            <div class="form-check form-switch mb-3">
+                                {{ profile_form.is_fresher }}
+                                <label class="form-check-label small fw-semibold" for="{{ profile_form.is_fresher.id_for_label }}">
+                                    I am currently a Fresher / Student
+                                </label>
+                            </div>
+
+                            {# Skills multi-checkbox selection #}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Skills</label>
+                                <div class="border rounded-3 p-3 bg-light" style="max-height: 160px; overflow-y: auto;">
+                                    <div class="row g-2">
+                                        {% for checkbox in profile_form.skills %}
+                                            <div class="col-6 col-sm-4">
+                                                <div class="form-check small">
+                                                    {{ checkbox.tag }}
+                                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                                        {{ checkbox.choice_label }}
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        {% empty %}
+                                            <div class="col-12 text-muted small">
+                                                No skills added in Admin Panel yet.
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# Social URLs #}
+                            <div class="row g-3 mb-4">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-semibold small">GitHub URL</label>
+                                    {{ profile_form.github_url }}
+                                    {% if profile_form.github_url.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.github_url.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-semibold small">LinkedIn URL</label>
+                                    {{ profile_form.linkedin_url }}
+                                    {% if profile_form.linkedin_url.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.linkedin_url.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-semibold small">Portfolio URL</label>
+                                    {{ profile_form.portfolio_url }}
+                                    {% if profile_form.portfolio_url.errors %}
+                                        <div class="text-danger small mt-1">{{ profile_form.portfolio_url.errors|striptags }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="d-grid d-sm-inline-block">
+                                <button type="submit" class="btn btn-dark-modern rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-check2-circle me-1"></i>Save Profile Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    {# TAB 2: Experience List + Add Form #}
+                    <div class="tab-pane fade {% if active_tab == 'experience' %}show active{% endif %}" id="tab-experience">
+                        <h6 class="fw-bold mb-3">Saved Experience</h6>
+                        {% for exp in experiences %}
+                            <div class="border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-dark">{{ exp.role_title }}</div>
+                                    <div class="small text-secondary d-flex flex-wrap align-items-center gap-1 mt-1">
+                                        <span>{{ exp.company_name }}</span>
+                                        <span class="badge badge-teal rounded-pill">{{ exp.get_work_type_display }}</span>
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        {{ exp.start_date|date:"M Y" }} -
+                                        {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% else %}N/A{% endif %}
+                                    </div>
+                                    {% if exp.description %}
+                                        <p class="small text-muted mb-0 mt-2">{{ exp.description }}</p>
+                                    {% endif %}
+                                </div>
+                                <form method="post" action="{% url 'delete_experience' exp.pk %}" class="flex-shrink-0 m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill" title="Remove">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <p class="text-muted small mb-4">No experience added yet.</p>
+                        {% endfor %}
+
+                        <hr class="my-4">
+                        <h6 class="fw-bold mb-3">Add New Experience</h6>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="add_experience">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Role Title</label>
+                                    {{ exp_form.role_title }}
+                                    {% if exp_form.role_title.errors %}<div class="text-danger small">{{ exp_form.role_title.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Company Name</label>
+                                    {{ exp_form.company_name }}
+                                    {% if exp_form.company_name.errors %}<div class="text-danger small">{{ exp_form.company_name.errors|striptags }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-semibold small">Work Type</label>
+                                    {{ exp_form.work_type }}
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label fw-semibold small">Start Date</label>
+                                    {{ exp_form.start_date }}
+                                    {% if exp_form.start_date.errors %}<div class="text-danger small">{{ exp_form.start_date.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label fw-semibold small">End Date</label>
+                                    {{ exp_form.end_date }}
+                                    {% if exp_form.end_date.errors %}<div class="text-danger small">{{ exp_form.end_date.errors|striptags }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                {{ exp_form.is_current }}
+                                <label class="form-check-label small" for="{{ exp_form.is_current.id_for_label }}">
+                                    I currently work here
+                                </label>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Description</label>
+                                {{ exp_form.description }}
+                            </div>
+
+                            <div class="d-grid d-sm-inline-block">
+                                <button type="submit" class="btn btn-dark-modern btn-sm py-2 rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-plus-circle me-1"></i>Add Experience
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    {# TAB 3: Education List + Add Form #}
+                    <div class="tab-pane fade {% if active_tab == 'education' %}show active{% endif %}" id="tab-education">
+                        <h6 class="fw-bold mb-3">Saved Education</h6>
+                        {% for edu in educations %}
+                            <div class="border rounded-3 p-3 mb-3 d-flex justify-content-between align-items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-dark">{{ edu.degree }}</div>
+                                    <div class="small text-secondary">{{ edu.institution }}</div>
+                                    <div class="small text-muted mt-1">
+                                        {{ edu.start_year }} - {{ edu.end_year|default:"Present" }}
+                                        {% if edu.grade_or_cgpa %}&middot; {{ edu.grade_or_cgpa }}{% endif %}
+                                    </div>
+                                </div>
+                                <form method="post" action="{% url 'delete_education' edu.pk %}" class="flex-shrink-0 m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill" title="Remove">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <p class="text-muted small mb-4">No education added yet.</p>
+                        {% endfor %}
+
+                        <hr class="my-4">
+                        <h6 class="fw-bold mb-3">Add Education</h6>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="add_education">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Degree / Course</label>
+                                    {{ edu_form.degree }}
+                                    {% if edu_form.degree.errors %}<div class="text-danger small">{{ edu_form.degree.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">College / University</label>
+                                    {{ edu_form.institution }}
+                                    {% if edu_form.institution.errors %}<div class="text-danger small">{{ edu_form.institution.errors|striptags }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label fw-semibold small">Start Year</label>
+                                    {{ edu_form.start_year }}
+                                    {% if edu_form.start_year.errors %}<div class="text-danger small">{{ edu_form.start_year.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <label class="form-label fw-semibold small">End Year</label>
+                                    {{ edu_form.end_year }}
+                                    {% if edu_form.end_year.errors %}<div class="text-danger small">{{ edu_form.end_year.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label fw-semibold small">Grade / CGPA</label>
+                                    {{ edu_form.grade_or_cgpa }}
+                                </div>
+                            </div>
+
+                            <div class="d-grid d-sm-inline-block">
+                                <button type="submit" class="btn btn-dark-modern btn-sm py-2 rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-plus-circle me-1"></i>Add Education
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    {# TAB 4: Account Info & Change Password #}
+                    <div class="tab-pane fade {% if active_tab == 'security' %}show active{% endif %}" id="tab-security">
+                        <div class="bg-light rounded-3 p-3 mb-4 small">
+                            <div class="row g-2">
+                                <div class="col-12 col-sm-6 col-md-4"><span class="text-muted">Username:</span> <strong>{{ user.username }}</strong></div>
+                                <div class="col-12 col-sm-6 col-md-5"><span class="text-muted">Email:</span> <strong>{{ user.email }}</strong></div>
+                                <div class="col-12 col-md-3"><span class="text-muted">Joined:</span> <strong>{{ user.date_joined|date:"d M Y" }}</strong></div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold mb-3">Change Password</h6>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="password">
+
+                            {% if password_form.non_field_errors %}
+                                <div class="alert alert-danger py-2 small">{{ password_form.non_field_errors|striptags }}</div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Current Password</label>
+                                {{ password_form.old_password }}
+                                {% if password_form.old_password.errors %}<div class="text-danger small mt-1">{{ password_form.old_password.errors|striptags }}</div>{% endif %}
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">New Password</label>
+                                    {{ password_form.new_password1 }}
+                                    {% if password_form.new_password1.errors %}<div class="text-danger small mt-1">{{ password_form.new_password1.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Confirm New Password</label>
+                                    {{ password_form.new_password2 }}
+                                    {% if password_form.new_password2.errors %}<div class="text-danger small mt-1">{{ password_form.new_password2.errors|striptags }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="d-grid d-sm-inline-block">
+                                <button type="submit" class="btn btn-dark-modern rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-key me-1"></i>Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Job Seeker Profile
+    </div>
+</footer>
+{% endblock %}

@@ -4,14 +4,14 @@
 {% block title %}Sign In - JobPortal{% endblock %}
 
 {% block content %}
-<div class="container py-5">
+<div class="container py-3 py-md-5">
     <div class="row justify-content-center">
-        <div class="col-lg-10 col-xl-9">
-            {# Split-screen login card #}
+        {# Centered card on tablet (md), split-screen on desktop (lg+) #}
+        <div class="col-12 col-md-8 col-lg-10 col-xl-9">
             <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
                 <div class="row g-0">
 
-                    {# Left dark slate branding panel #}
+                    {# Left dark slate branding panel (desktop only) #}
                     <div class="col-lg-5 auth-panel text-white p-5 d-none d-lg-flex flex-column justify-content-between">
                         <div>
                             <div class="d-flex align-items-center gap-2 fs-4 fw-bold mb-4">
@@ -48,7 +48,7 @@
                             </div>
                         </div>
 
-                        {# Bottom security note #}
+                        {# Bottom trust note #}
                         <div class="small text-white-50 pt-4 border-top border-secondary border-opacity-50">
                             <i class="bi bi-shield-lock me-1 text-teal"></i>Trusted by job seekers & verified recruiters
                         </div>
@@ -64,7 +64,7 @@
                         <form method="post" novalidate>
                             {% csrf_token %}
 
-                            {# General authentication errors (e.g., invalid email/password) #}
+                            {# General authentication errors #}
                             {% if form.non_field_errors %}
                                 <div class="alert alert-danger py-2 small d-flex align-items-center gap-2">
                                     <i class="bi bi-exclamation-circle-fill"></i>
@@ -96,7 +96,7 @@
 
                             {# Submit button #}
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-dark-modern btn-lg rounded-3 fw-semibold">
+                                <button type="submit" class="btn btn-dark-modern py-2 py-md-2 rounded-3 fw-semibold">
                                     <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
                                 </button>
                             </div>

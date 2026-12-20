@@ -25,7 +25,7 @@
 
     {# Sticky top navigation bar #}
     {% block navbar %}
-    <nav class="navbar navbar-expand-lg navbar-light navbar-custom sticky-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-light navbar-custom sticky-top py-2 py-lg-3">
         <div class="container">
             {# Brand logo with icon #}
             <a class="navbar-brand fw-bold fs-4 text-dark d-flex align-items-center gap-2" href="{% url 'home' %}">
@@ -33,23 +33,35 @@
                 <span>JobPortal</span>
             </a>
 
-            {# Mobile menu toggle button #}
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            {# Clean mobile menu toggle button #}
+            <button class="navbar-toggler border-0 shadow-none px-2" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 {# Primary navigation links based on user role #}
-                <ul class="navbar-nav me-auto ms-lg-4 gap-lg-2">
+                <ul class="navbar-nav navbar-primary-links me-auto ms-lg-4 gap-lg-1">
                     {% if user.is_authenticated and user.role == 1 and not user.is_superuser %}
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'recruiter_dashboard' %}">
                                 <i class="bi bi-speedometer2 me-1"></i>Dashboard
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" href="{% url 'my_jobs' %}">
+                                <i class="bi bi-briefcase me-1"></i>My Jobs
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="#">
-                                <i class="bi bi-plus-circle me-1"></i>Post a Job
+                                <i class="bi bi-people me-1"></i>Applicants
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'recruiter_profile' %}">
+                                <i class="bi bi-building me-1"></i>Company Profile
                             </a>
                         </li>
                     {% else %}
@@ -63,58 +75,60 @@
                                 <i class="bi bi-search me-1"></i>Browse Jobs
                             </a>
                         </li>
-                    {% endif %}
-                </ul>
-
-                {# User authentication and role links #}
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-                    {% if user.is_authenticated %}
-                        {# Admin panel link for superuser or staff #}
-                        {% if user.is_superuser or user.is_staff %}
+                        {% if user.is_authenticated and user.role == 0 and not user.is_superuser %}
                             <li class="nav-item">
-                                <a class="nav-link text-teal fw-semibold" href="{% url 'admin:index' %}">
-                                    <i class="bi bi-shield-lock me-1"></i>Admin Panel
-                                </a>
-                            </li>
-                        {# Job seeker dashboard link #}
-                        {% elif user.role == 0 %}
-                            <li class="nav-item">
-                                <a class="nav-link" href="#">
+                                <a class="nav-link" href="{% url 'seeker_dashboard' %}">
                                     <i class="bi bi-speedometer2 me-1"></i>Dashboard
                                 </a>
                             </li>
                         {% endif %}
-
-                        {# Logged-in user badge #}
-                        <li class="nav-item">
-                            <span class="badge badge-teal rounded-pill px-3 py-2 fs-6 fw-medium">
-                                <i class="bi bi-person-circle me-1"></i>{{ user.username }}
-                            </span>
-                        </li>
-
-                        {# Logout button via secure POST form #}
-                        <li class="nav-item">
-                            <form method="post" action="{% url 'logout' %}" class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-                                    <i class="bi bi-box-arrow-right me-1"></i>Logout
-                                </button>
-                            </form>
-                        </li>
-                    {% else %}
-                        {# Guest login and register buttons #}
-                        <li class="nav-item">
-                            <a class="btn btn-outline-dark-modern rounded-pill px-4" href="{% url 'login' %}">
-                                <i class="bi bi-box-arrow-in-right me-1"></i>Login
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-dark-modern rounded-pill px-4" href="{% url 'register' %}">
-                                <i class="bi bi-person-plus me-1"></i>Register
-                            </a>
-                        </li>
                     {% endif %}
                 </ul>
+
+                {# User authentication and role actions (compact row on mobile/tablet) #}
+                <div class="navbar-auth-bar d-flex flex-wrap align-items-center justify-content-between justify-content-lg-end gap-2 ms-lg-3">
+                    {% if user.is_authenticated %}
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            {# Admin panel link for superuser or staff #}
+                            {% if user.is_superuser or user.is_staff %}
+                                <a class="nav-link text-teal fw-semibold px-2" href="{% url 'admin:index' %}">
+                                    <i class="bi bi-shield-lock me-1"></i>Admin Panel
+                                </a>
+                            {% endif %}
+
+                            {# Clickable logged-in user avatar pill #}
+                            <a href="{% if user.role == 1 %}{% url 'recruiter_profile' %}{% elif user.role == 0 %}{% url 'seeker_profile' %}{% else %}{% url 'admin:index' %}{% endif %}"
+                               class="badge badge-teal nav-user-pill rounded-pill px-3 py-2 small fw-medium text-decoration-none d-inline-flex align-items-center gap-2">
+                                {% if user.role == 0 and user.candidate_profile.profile_pic %}
+                                    <img src="{{ user.candidate_profile.profile_pic.url }}" alt="Avatar"
+                                         class="rounded-circle object-fit-cover flex-shrink-0" width="22" height="22">
+                                {% elif user.role == 1 and user.company_profile.logo %}
+                                    <img src="{{ user.company_profile.logo.url }}" alt="Logo"
+                                         class="rounded-circle object-fit-cover bg-white flex-shrink-0" width="22" height="22">
+                                {% else %}
+                                    <i class="bi bi-person-circle flex-shrink-0"></i>
+                                {% endif %}
+                                <span class="text-truncate">{{ user.get_full_name|default:user.username }}</span>
+                            </a>
+                        </div>
+
+                        {# Logout button via secure POST form #}
+                        <form method="post" action="{% url 'logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                <i class="bi bi-box-arrow-right me-1"></i>Logout
+                            </button>
+                        </form>
+                    {% else %}
+                        {# Guest login and register buttons #}
+                        <a class="btn btn-outline-dark-modern btn-sm rounded-pill px-4 py-2 flex-fill flex-lg-grow-0 text-center" href="{% url 'login' %}">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                        </a>
+                        <a class="btn btn-dark-modern btn-sm rounded-pill px-4 py-2 flex-fill flex-lg-grow-0 text-center" href="{% url 'register' %}">
+                            <i class="bi bi-person-plus me-1"></i>Register
+                        </a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
@@ -122,9 +136,9 @@
 
     {# Django flash messages #}
     {% if messages %}
-        <div class="container mt-3">
+        <div class="container mt-2 mt-md-3">
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0" role="alert">
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0 small py-2 py-md-3 mb-2" role="alert">
                     <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
@@ -140,43 +154,43 @@
 
     {# Multi-column dark slate footer #}
     {% block footer %}
-    <footer class="auth-panel text-light pt-5 pb-4 mt-5">
+    <footer class="auth-panel text-light pt-4 pt-md-5 pb-3 pb-md-4 mt-4 mt-md-5">
         <div class="container">
             <div class="row gy-4">
                 {# Brand info column #}
-                <div class="col-md-4">
+                <div class="col-12 col-md-4">
                     <h5 class="fw-bold d-flex align-items-center gap-2 text-white">
                         <i class="bi bi-briefcase-fill text-teal"></i>JobPortal
                     </h5>
-                    <p class="text-secondary small mt-2">
+                    <p class="text-secondary small mt-2 mb-0">
                         A modern hiring platform connecting students, freshers, and experienced professionals with verified companies.
                     </p>
                 </div>
 
                 {# Candidate links column #}
                 <div class="col-6 col-md-4">
-                    <h6 class="fw-semibold text-white mb-3">For Job Seekers</h6>
-                    <ul class="list-unstyled small text-secondary">
+                    <h6 class="fw-semibold text-white mb-2 mb-md-3">For Job Seekers</h6>
+                    <ul class="list-unstyled small text-secondary mb-0">
                         <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Browse Jobs</a></li>
                         <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Internships</a></li>
-                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Remote Roles</a></li>
+                        <li class="mb-0"><a href="#" class="text-decoration-none text-secondary">Remote Roles</a></li>
                     </ul>
                 </div>
 
                 {# Recruiter links column #}
                 <div class="col-6 col-md-4">
-                    <h6 class="fw-semibold text-white mb-3">For Recruiters</h6>
-                    <ul class="list-unstyled small text-secondary">
-                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Post a Job</a></li>
+                    <h6 class="fw-semibold text-white mb-2 mb-md-3">For Recruiters</h6>
+                    <ul class="list-unstyled small text-secondary mb-0">
+                        <li class="mb-2"><a href="{% url 'post_job' %}" class="text-decoration-none text-secondary">Post a Job</a></li>
                         <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Manage Applicants</a></li>
-                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Company Profile</a></li>
+                        <li class="mb-0"><a href="{% url 'recruiter_profile' %}" class="text-decoration-none text-secondary">Company Profile</a></li>
                     </ul>
                 </div>
             </div>
 
-            <hr class="border-secondary my-4">
+            <hr class="border-secondary my-3 my-md-4">
             <div class="text-center text-secondary small">
-                &copy; 2026 JobPortal. Built with Python, Django & DRF.
+                &copy; 2026 JobPortal. All rights reserved.
             </div>
         </div>
     </footer>

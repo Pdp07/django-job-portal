@@ -139,3 +139,6 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 AUTH_USER_MODEL = 'accounts.CustomUser'
+
+# Redirect unauthenticated users to the custom login page
+LOGIN_URL = 'login'

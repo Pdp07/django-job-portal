@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{# Page title #}
+{% block title %}Job Seeker Dashboard - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Top dark slate workspace header banner #}
+    <div class="auth-panel text-white rounded-4 p-3 p-sm-4 p-md-5 mb-4 shadow-sm">
+        <div class="row align-items-center gy-3">
+            <div class="col-lg-8 d-flex align-items-center gap-3 gap-md-4">
+                {# Candidate profile photo or fallback icon #}
+                {% if candidate_profile.profile_pic %}
+                    <img src="{{ candidate_profile.profile_pic.url }}" alt="Profile Photo"
+                         class="avatar-banner rounded-circle object-fit-cover border border-2 border-white shadow-sm flex-shrink-0">
+                {% else %}
+                    <div class="avatar-banner rounded-circle bg-white bg-opacity-10 border border-white border-opacity-25 d-flex align-items-center justify-content-center flex-shrink-0">
+                        <i class="bi bi-person fs-3 text-white"></i>
+                    </div>
+                {% endif %}
+
+                <div class="min-w-0">
+                    <span class="badge accent-badge rounded-pill px-2 px-sm-3 py-1 py-sm-2 mb-1 mb-sm-2 fw-medium">
+                        <i class="bi bi-person-workspace me-1"></i>Job Seeker Workspace
+                    </span>
+                    <h2 class="fw-bold mb-1">Welcome back, {{ user.get_full_name|default:user.username }}</h2>
+                    <p class="text-white-50 small mb-0 d-none d-sm-block">
+                        Track your job applications, keep your profile updated, and discover fresh openings.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                <a href="#" class="btn btn-light text-dark btn-sm py-2 fw-semibold rounded-pill px-3 px-sm-4 flex-fill flex-sm-grow-0 text-center">
+                    <i class="bi bi-search me-1"></i>Browse Jobs
+                </a>
+                <a href="{% url 'seeker_profile' %}" class="btn btn-outline-light btn-sm py-2 fw-medium rounded-pill px-3 flex-fill flex-sm-grow-0 text-center">
+                    <i class="bi bi-pencil-square me-1"></i>Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {# Application status KPI cards #}
+    <div class="row g-2 g-sm-3 g-md-4 mb-4 mb-md-5">
+        {# Total applications submitted #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-send-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ total_applied }}</h3>
+                        <p class="text-muted small mb-0">Applied Jobs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Shortlisted applications #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-bookmark-check"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ shortlisted_count }}</h3>
+                        <p class="text-muted small mb-0">Shortlisted</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Interviews scheduled #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ interview_count }}</h3>
+                        <p class="text-muted small mb-0">Interviews</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Hired offers #}
+        <div class="col-6 col-lg-3">
+            <div class="card hover-card bg-white p-3 p-md-4 h-100">
+                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
+                    <div class="icon-box flex-shrink-0">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+                    <div>
+                        <h3 class="fw-bold mb-0">{{ hired_count }}</h3>
+                        <p class="text-muted small mb-0">Hired</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# My applications tracker card (Table on Tablet/Desktop, Cards on Mobile) #}
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 mb-md-5">
+        <div class="card-header bg-white border-bottom p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="fw-bold mb-0">My Applications</h5>
+                <small class="text-muted">Live status of jobs and internships you have applied to</small>
+            </div>
+            <a href="#" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                <i class="bi bi-search me-1"></i>Find More Roles
+            </a>
+        </div>
+
+        {% if applications %}
+            {# Tablet & Desktop Table View #}
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-uppercase text-muted">
+                        <tr>
+                            <th class="ps-4 py-3">Role & Company</th>
+                            <th class="py-3">Applied On</th>
+                            <th class="py-3">Status</th>
+                            <th class="pe-4 py-3 text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <div class="fw-semibold text-dark">{{ app.job.title }}</div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-building text-teal me-1"></i>
+                                        {{ app.job.recruiter.company_profile.company_name|default:app.job.recruiter.username }}
+                                    </small>
+                                </td>
+                                <td class="py-3 small text-muted text-nowrap">{{ app.applied_at|date:"d M Y" }}</td>
+                                <td class="py-3">
+                                    <span class="badge badge-teal rounded-pill px-3 py-1">
+                                        {{ app.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="pe-4 py-3 text-end text-nowrap">
+                                    <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                        View Job
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {# Mobile Stacked Card View (< 768px) #}
+            <div class="d-md-none">
+                {% for app in applications %}
+                    <div class="mobile-list-item p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <div class="fw-bold text-dark">{{ app.job.title }}</div>
+                            <span class="badge badge-teal rounded-pill px-2 py-1 flex-shrink-0">
+                                {{ app.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="small text-muted mb-2">
+                            <i class="bi bi-building text-teal me-1"></i>
+                            {{ app.job.recruiter.company_profile.company_name|default:app.job.recruiter.username }}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-1">
+                            <small class="text-muted">Applied {{ app.applied_at|date:"d M Y" }}</small>
+                            <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                View Job
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            {# Empty state before the user applies to any job #}
+            <div class="p-4 p-md-5 text-center">
+                <div class="icon-box mx-auto mb-3">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <h5 class="fw-bold mb-1">No Applications Yet</h5>
+                <p class="text-muted small mb-4">
+                    You haven't applied to any role yet. Explore active jobs and internships below to get started.
+                </p>
+                <a href="#" class="btn btn-dark-modern rounded-pill px-4">
+                    <i class="bi bi-search me-1"></i>Explore Open Roles
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    {# Latest active openings right on the dashboard #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-0">Latest Openings for You</h5>
+            <small class="text-muted">Freshly posted jobs and internships</small>
+        </div>
+        <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+            View All <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-3 g-md-4">
+        {% for job in recommended_jobs %}
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card hover-card bg-white p-3 p-md-4 h-100 d-flex flex-column">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <span class="badge badge-teal rounded-pill px-3 py-2 fw-medium">
+                            {{ job.get_job_type_display }}
+                        </span>
+                        <span class="badge bg-light text-secondary border rounded-pill px-3 py-2 fw-medium">
+                            <i class="bi bi-laptop me-1"></i>{{ job.get_work_mode_display }}
+                        </span>
+                    </div>
+
+                    <h6 class="fw-bold mb-1">{{ job.title }}</h6>
+                    <p class="text-muted small mb-3">
+                        <i class="bi bi-building me-1"></i>
+                        {{ job.recruiter.company_profile.company_name|default:job.recruiter.username }}
+                    </p>
+
+                    <div class="small text-secondary mb-3 d-flex flex-column gap-1">
+                        <div>
+                            <i class="bi bi-geo-alt text-teal me-2"></i>{{ job.location|default:"Remote" }}
+                        </div>
+                        <div>
+                            <i class="bi bi-currency-rupee text-teal me-2"></i>
+                            {% if job.pay_period == 'unpaid' %}
+                                Unpaid
+                            {% elif job.min_pay and job.max_pay %}
+                                {{ job.min_pay }} - {{ job.max_pay }} ({{ job.get_pay_period_display }})
+                            {% elif job.min_pay %}
+                                {{ job.min_pay }} ({{ job.get_pay_period_display }})
+                            {% else %}
+                                Not Disclosed
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <small class="text-muted">{{ job.created_at|timesince }} ago</small>
+                        <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card bg-white border-0 shadow-sm p-4 text-center text-muted">
+                    <p class="mb-0 small">No active openings posted yet. Check back soon!</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
+
+{# Slim workspace footer instead of full marketing footer #}
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Job Seeker Workspace
+    </div>
+</footer>
+{% endblock %}

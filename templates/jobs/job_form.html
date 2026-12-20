@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Job{% else %}Post a Job{% endif %} - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9">
+
+            {# Page header #}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
+                <div>
+                    <h3 class="fw-bold mb-1">
+                        {% if is_edit %}Edit Job Opening{% else %}Post a New Job or Internship{% endif %}
+                    </h3>
+                    <p class="text-muted small mb-0">
+                        {% if is_edit %}
+                            Update role details, compensation, or required skills below.
+                        {% else %}
+                            Fill in the role details to start receiving applications from candidates.
+                        {% endif %}
+                    </p>
+                </div>
+                <a href="{% url 'my_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                    <i class="bi bi-arrow-left me-1"></i>My Jobs
+                </a>
+            </div>
+
+            {# Form card #}
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-3 p-sm-4 p-md-5">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2 small">
+                                {{ form.non_field_errors|striptags }}
+                            </div>
+                        {% endif %}
+
+                        {# Section 1: Basic Role Details #}
+                        <h6 class="fw-bold text-uppercase small text-teal mb-3">1. Role Basics</h6>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-8">
+                                <label class="form-label fw-semibold small">Job / Internship Title *</label>
+                                {{ form.title }}
+                                {% if form.title.errors %}<div class="text-danger small mt-1">{{ form.title.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold small">Category</label>
+                                {{ form.category }}
+                                {% if form.category.errors %}<div class="text-danger small mt-1">{{ form.category.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6 col-md-4">
+                                <label class="form-label fw-semibold small">Job Type *</label>
+                                {{ form.job_type }}
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label fw-semibold small">Work Mode *</label>
+                                {{ form.work_mode }}
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold small">Experience Required *</label>
+                                {{ form.experience_required }}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-semibold small">Location</label>
+                                {{ form.location }}
+                                {% if form.location.errors %}<div class="text-danger small mt-1">{{ form.location.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-5 col-md-3">
+                                <label class="form-label fw-semibold small">Openings *</label>
+                                {{ form.openings }}
+                                {% if form.openings.errors %}<div class="text-danger small mt-1">{{ form.openings.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-7 col-md-3">
+                                <label class="form-label fw-semibold small">Apply Deadline</label>
+                                {{ form.deadline }}
+                                {% if form.deadline.errors %}<div class="text-danger small mt-1">{{ form.deadline.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        {# Section 2: Compensation & Internship Details #}
+                        <h6 class="fw-bold text-uppercase small text-teal mb-3">2. Compensation & Duration</h6>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold small">Pay Period *</label>
+                                {{ form.pay_period }}
+                            </div>
+                            <div class="col-6 col-md-4 pay-amount-field">
+                                <label class="form-label fw-semibold small">Min Pay (INR)</label>
+                                {{ form.min_pay }}
+                                {% if form.min_pay.errors %}<div class="text-danger small mt-1">{{ form.min_pay.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-6 col-md-4 pay-amount-field">
+                                <label class="form-label fw-semibold small">Max Pay (INR)</label>
+                                {{ form.max_pay }}
+                                {% if form.max_pay.errors %}<div class="text-danger small mt-1">{{ form.max_pay.errors|striptags }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        {# Shown automatically when Job Type is Internship or Contract #}
+                        <div class="row g-3 mx-0 align-items-center mb-4 p-3 rounded-3 bg-light" id="internship-fields">
+                            <div class="col-12 col-sm-6 px-0 pe-sm-2">
+                                <label class="form-label fw-semibold small">Duration (Months)</label>
+                                {{ form.duration_months }}
+                                {% if form.duration_months.errors %}<div class="text-danger small mt-1">{{ form.duration_months.errors|striptags }}</div>{% endif %}
+                            </div>
+                            <div class="col-12 col-sm-6 px-0 ps-sm-2 pt-sm-4">
+                                <div class="form-check form-switch">
+                                    {{ form.has_ppo }}
+                                    <label class="form-check-label small fw-semibold" for="{{ form.has_ppo.id_for_label }}">
+                                        Pre-Placement Offer (PPO) Available
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        {# Section 3: Skills & Description #}
+                        <h6 class="fw-bold text-uppercase small text-teal mb-3">3. Skills & Description</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small">Required Skills</label>
+                            <div class="border rounded-3 p-3 bg-light" style="max-height: 170px; overflow-y: auto;">
+                                <div class="row g-2">
+                                    {% for checkbox in form.skills_required %}
+                                        <div class="col-6 col-sm-4 col-md-3">
+                                            <div class="form-check small">
+                                                {{ checkbox.tag }}
+                                                <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                                    {{ checkbox.choice_label }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% empty %}
+                                        <div class="col-12 text-muted small">
+                                            No skills added yet. Add skills from Django Admin to tag roles.
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small">Job Description *</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<div class="text-danger small mt-1">{{ form.description.errors|striptags }}</div>{% endif %}
+                        </div>
+
+                        {# Submit & Cancel actions #}
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-dark-modern rounded-pill px-4 py-2 fw-semibold flex-fill flex-sm-grow-0">
+                                {% if is_edit %}
+                                    <i class="bi bi-check2-circle me-1"></i>Save Changes
+                                {% else %}
+                                    <i class="bi bi-send-check me-1"></i>Publish Job
+                                {% endif %}
+                            </button>
+                            <a href="{% url 'my_jobs' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2 flex-fill flex-sm-grow-0 text-center">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{# Lightweight script to toggle pay inputs and internship-only fields #}
+<script>
+    (function () {
+        const jobTypeSelect = document.getElementById('id_job_type');
+        const payPeriodSelect = document.getElementById('id_pay_period');
+        const internshipBox = document.getElementById('internship-fields');
+        const payFields = document.querySelectorAll('.pay-amount-field');
+
+        function syncFormFields() {
+            const showDuration = jobTypeSelect.value === 'internship' || jobTypeSelect.value === 'contract';
+            internshipBox.style.display = showDuration ? 'flex' : 'none';
+
+            const isUnpaid = payPeriodSelect.value === 'unpaid';
+            payFields.forEach(el => el.style.display = isUnpaid ? 'none' : 'block');
+        }
+
+        jobTypeSelect.addEventListener('change', syncFormFields);
+        payPeriodSelect.addEventListener('change', syncFormFields);
+        syncFormFields();
+    })();
+</script>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Recruiter Workspace
+    </div>
+</footer>
+{% endblock %}

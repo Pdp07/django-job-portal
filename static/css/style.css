@@ -10,6 +10,12 @@ body {
     color: #0f172a;
 }
 
+/* Prevent long emails, URLs, or titles from breaking mobile cards */
+.card,
+.table {
+    overflow-wrap: anywhere;
+}
+
 /* Dark slate gradient for hero sections, auth panels, and footer */
 .hero-gradient,
 .auth-panel {
@@ -60,17 +66,20 @@ body {
     color: #ffffff;
 }
 
-/* Smooth card hover animation */
+/* Smooth card styling */
 .hover-card {
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
 }
 
-.hover-card:hover {
-    transform: translateY(-4px);
-    border-color: #cbd5e1;
-    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+/* Apply lift animation only on devices with a real mouse hover */
+@media (hover: hover) {
+    .hover-card:hover {
+        transform: translateY(-4px);
+        border-color: #cbd5e1;
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+    }
 }
 
 /* Soft teal icon wrapper */
@@ -95,10 +104,15 @@ body {
 .nav-link {
     font-weight: 500;
     color: #334155 !important;
+    white-space: nowrap;
 }
 
 .nav-link:hover {
     color: #0d9488 !important;
+}
+
+.nav-user-pill {
+    max-width: 190px;
 }
 
 /* Selectable role cards on registration page */
@@ -125,4 +139,99 @@ body {
 
 .btn-check:checked + .role-card .role-icon {
     color: #0d9488;
+}
+
+/* Reusable responsive avatar sizes for dashboards & profile pages */
+.avatar-banner {
+    width: 72px;
+    height: 72px;
+}
+
+.avatar-profile {
+    width: 96px;
+    height: 96px;
+}
+
+/* Single-line scrollable tabs for mobile & tablet profile pages */
+.nav-tabs-scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.nav-tabs-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-tabs-scroll .nav-link {
+    white-space: nowrap;
+}
+
+/* Mobile stacked job/application card divider */
+.mobile-list-item {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.mobile-list-item:last-child {
+    border-bottom: none;
+}
+
+/* Tablet & Mobile (below lg breakpoint: < 992px) */
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        padding-top: 0.75rem;
+    }
+
+    .navbar-primary-links .nav-link {
+        padding: 0.55rem 0.25rem;
+    }
+
+    .navbar-auth-bar {
+        border-top: 1px solid #e2e8f0;
+        margin-top: 0.75rem;
+        padding-top: 0.85rem;
+    }
+
+    .sticky-lg-top {
+        position: static !important;
+    }
+}
+
+/* Small Mobile (below sm breakpoint: < 576px) */
+@media (max-width: 575.98px) {
+    h1, .display-4, .display-5 {
+        font-size: 1.75rem !important;
+        line-height: 1.25;
+    }
+
+    h2 {
+        font-size: 1.35rem;
+    }
+
+    h3 {
+        font-size: 1.2rem;
+    }
+
+    .icon-box {
+        width: 42px;
+        height: 42px;
+        font-size: 1.2rem;
+        border-radius: 10px;
+    }
+
+    .avatar-banner {
+        width: 56px;
+        height: 56px;
+    }
+
+    .avatar-profile {
+        width: 76px;
+        height: 76px;
+    }
+
+    .nav-user-pill {
+        max-width: 155px;
+    }
 }

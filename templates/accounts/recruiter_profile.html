@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{# Page title #}
+{% block title %}Company Profile & Settings - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Back link and heading #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
+        <div>
+            <h3 class="fw-bold mb-1">Company Profile & Settings</h3>
+            <p class="text-muted small mb-0">Manage your company branding, details, and account password.</p>
+        </div>
+        <a href="{% url 'recruiter_dashboard' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Dashboard
+        </a>
+    </div>
+
+    <div class="row g-3 g-md-4">
+        {# Left column: Live company profile preview card #}
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-lg-top" style="top: 90px;">
+                {# Dark slate header: horizontal compact on mobile/tablet, centered on desktop #}
+                <div class="auth-panel text-white p-3 p-md-4 d-flex flex-row flex-lg-column align-items-center text-start text-lg-center gap-3 gap-lg-2">
+                    {% if company_profile.logo %}
+                        <img src="{{ company_profile.logo.url }}" alt="Company Logo"
+                             class="avatar-profile rounded-4 object-fit-cover bg-white border border-2 border-white shadow-sm flex-shrink-0 mb-lg-1">
+                    {% else %}
+                        <div class="avatar-profile rounded-4 bg-white bg-opacity-10 border border-2 border-white border-opacity-25 d-inline-flex align-items-center justify-content-center flex-shrink-0 mb-lg-1">
+                            <i class="bi bi-building fs-2 text-white"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="min-w-0">
+                        <h5 class="fw-bold mb-1">{{ company_profile.company_name }}</h5>
+                        {% if company_profile.industry %}
+                            <span class="badge accent-badge rounded-pill px-3 py-1 fw-medium">
+                                {{ company_profile.industry }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card-body p-3 p-md-4">
+                    <div class="small text-secondary d-flex flex-column gap-2 mb-3">
+                        <div><i class="bi bi-person text-teal me-2"></i>{{ user.get_full_name|default:user.username }}</div>
+                        <div><i class="bi bi-envelope text-teal me-2"></i>{{ user.email }}</div>
+                        {% if company_profile.location %}
+                            <div><i class="bi bi-geo-alt text-teal me-2"></i>{{ company_profile.location }}</div>
+                        {% endif %}
+                        {% if company_profile.company_size %}
+                            <div><i class="bi bi-people text-teal me-2"></i>{{ company_profile.get_company_size_display }}</div>
+                        {% endif %}
+                        <div><i class="bi bi-briefcase text-teal me-2"></i>{{ active_jobs_count }} Active Openings</div>
+                    </div>
+
+                    {% if company_profile.description %}
+                        <p class="small text-muted border-top pt-3 mb-3">{{ company_profile.description }}</p>
+                    {% endif %}
+
+                    {% if company_profile.website %}
+                        <a href="{{ company_profile.website }}" target="_blank" class="btn btn-outline-dark-modern btn-sm w-100 rounded-3">
+                            <i class="bi bi-globe text-teal me-1"></i>Visit Company Website
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Right column: Company details & security tabs #}
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom px-3 px-md-4 pt-3 pb-0">
+                    <ul class="nav nav-tabs nav-tabs-scroll border-0" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link small fw-semibold {% if active_tab == 'profile' %}active text-dark{% else %}text-muted{% endif %}"
+                                    data-bs-toggle="tab" data-bs-target="#tab-company" type="button">
+                                <i class="bi bi-building-gear me-1"></i>Company Details
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link small fw-semibold {% if active_tab == 'security' %}active text-dark{% else %}text-muted{% endif %}"
+                                    data-bs-toggle="tab" data-bs-target="#tab-security" type="button">
+                                <i class="bi bi-shield-lock me-1"></i>Security
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-3 p-md-4 tab-content">
+
+                    {# TAB 1: Recruiter Name & Company Details #}
+                    <div class="tab-pane fade {% if active_tab == 'profile' %}show active{% endif %}" id="tab-company">
+                        <form method="post" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="profile">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">First Name</label>
+                                    {{ name_form.first_name }}
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">Last Name</label>
+                                    {{ name_form.last_name }}
+                                </div>
+                            </div>
+
+                            <hr class="my-3">
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Company Name</label>
+                                    {{ company_form.company_name }}
+                                    {% if company_form.company_name.errors %}<div class="text-danger small mt-1">{{ company_form.company_name.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Company Logo</label>
+                                    {{ company_form.logo }}
+                                    {% if company_form.logo.errors %}<div class="text-danger small mt-1">{{ company_form.logo.errors|striptags }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Industry</label>
+                                    {{ company_form.industry }}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Company Size</label>
+                                    {{ company_form.company_size }}
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Website URL</label>
+                                    {{ company_form.website }}
+                                    {% if company_form.website.errors %}<div class="text-danger small mt-1">{{ company_form.website.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Headquarters / Location</label>
+                                    {{ company_form.location }}
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold small">About Company</label>
+                                {{ company_form.description }}
+                            </div>
+
+                            <div class="d-grid d-sm-inline-block">
+                                <button type="submit" class="btn btn-dark-modern rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-check2-circle me-1"></i>Save Company Profile
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    {# TAB 2: Account Info & Change Password #}
+                    <div class="tab-pane fade {% if active_tab == 'security' %}show active{% endif %}" id="tab-security">
+                        <div class="bg-light rounded-3 p-3 mb-4 small">
+                            <div class="row g-2">
+                                <div class="col-12 col-sm-6 col-md-4"><span class="text-muted">Username:</span> <strong>{{ user.username }}</strong></div>
+                                <div class="col-12 col-sm-6 col-md-5"><span class="text-muted">Email:</span> <strong>{{ user.email }}</strong></div>
+                                <div class="col-12 col-md-3"><span class="text-muted">Joined:</span> <strong>{{ user.date_joined|date:"d M Y" }}</strong></div>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold mb-3">Change Password</h6>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="password">
+
+                            {% if password_form.non_field_errors %}
+                                <div class="alert alert-danger py-2 small">{{ password_form.non_field_errors|striptags }}</div>
+                            {% endif %}
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Current Password</label>
+                                {{ password_form.old_password }}
+                                {% if password_form.old_password.errors %}<div class="text-danger small mt-1">{{ password_form.old_password.errors|striptags }}</div>{% endif %}
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">New Password</label>
+                                    {{ password_form.new_password1 }}
+                                    {% if password_form.new_password1.errors %}<div class="text-danger small mt-1">{{ password_form.new_password1.errors|striptags }}</div>{% endif %}
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="form-label fw-semibold small">Confirm New Password</label>
+                                    {{ password_form.new_password2 }}
+                                    {% if password_form.new_password2.errors %}<div class="text-danger small mt-1">{{ password_form.new_password2.errors|striptags }}</div>{% endif %}
+                                </div>
+                            </div>
+
+                            <div class="d-grid d-sm-inline-block">
+                                <button type="submit" class="btn btn-dark-modern rounded-pill px-4 fw-semibold">
+                                    <i class="bi bi-key me-1"></i>Update Password
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Company Profile
+    </div>
+</footer>
+{% endblock %}

@@ -6,50 +6,50 @@
 {% block content %}
 
     {# Hero banner section #}
-    <section class="hero-gradient text-white py-5">
-        <div class="container py-4">
+    <section class="hero-gradient text-white py-4 py-md-5">
+        <div class="container py-2 py-md-4">
             <div class="row justify-content-center text-center">
-                <div class="col-lg-9">
+                <div class="col-lg-10 col-xl-9">
                     {# Highlight pill badge #}
                     <span class="badge accent-badge rounded-pill px-3 py-2 mb-3 fw-medium">
                         <i class="bi bi-stars me-1"></i>Verified Jobs & Internships Platform
                     </span>
 
                     {# Main headline #}
-                    <h1 class="display-4 fw-bold mb-3">
+                    <h1 class="display-4 fw-bold mb-2 mb-md-3">
                         Find Your Next Job or Internship Faster
                     </h1>
-                    <p class="lead text-white-50 mb-4">
+                    <p class="text-white-50 fs-6 fs-md-5 mb-3 mb-md-4 mx-auto" style="max-width: 680px;">
                         Explore remote, hybrid, and on-site roles from top companies and track your applications in real time.
                     </p>
 
-                    {# Search bar card #}
-                    <form action="#" method="get" class="bg-white p-2 rounded-4 shadow-lg mt-4">
+                    {# Compact responsive search bar card #}
+                    <form action="#" method="get" class="bg-white p-2 p-md-3 rounded-4 shadow-lg mt-3 mt-md-4">
                         <div class="row g-2 align-items-center">
                             {# Keyword input #}
-                            <div class="col-md-4">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-transparent border-0 text-muted">
+                            <div class="col-12 col-md-4">
+                                <div class="input-group bg-light rounded-3 px-1">
+                                    <span class="input-group-text bg-transparent border-0 text-muted pe-1">
                                         <i class="bi bi-search"></i>
                                     </span>
-                                    <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Job title or skill...">
+                                    <input type="text" name="q" class="form-control bg-transparent border-0 shadow-none small" placeholder="Job title or skill...">
                                 </div>
                             </div>
 
                             {# Location input #}
-                            <div class="col-md-3">
-                                <div class="input-group">
-                                    <span class="input-group-text bg-transparent border-0 text-muted">
+                            <div class="col-6 col-md-3">
+                                <div class="input-group bg-light rounded-3 px-1">
+                                    <span class="input-group-text bg-transparent border-0 text-muted pe-1">
                                         <i class="bi bi-geo-alt"></i>
                                     </span>
-                                    <input type="text" name="location" class="form-control border-0 shadow-none" placeholder="City or Remote">
+                                    <input type="text" name="location" class="form-control bg-transparent border-0 shadow-none small" placeholder="City / Remote">
                                 </div>
                             </div>
 
                             {# Job type dropdown #}
-                            <div class="col-md-3">
-                                <select name="job_type" class="form-select border-0 shadow-none text-muted">
-                                    <option value="">All Job Types</option>
+                            <div class="col-6 col-md-3">
+                                <select name="job_type" class="form-select bg-light border-0 rounded-3 shadow-none text-muted small">
+                                    <option value="">All Types</option>
                                     <option value="full_time">Full-time</option>
                                     <option value="internship">Internship</option>
                                     <option value="part_time">Part-time</option>
@@ -58,7 +58,7 @@
                             </div>
 
                             {# Search submit button #}
-                            <div class="col-md-2 d-grid">
+                            <div class="col-12 col-md-2 d-grid">
                                 <button type="submit" class="btn btn-dark-modern rounded-3 py-2 fw-semibold">
                                     Search
                                 </button>
@@ -67,8 +67,8 @@
                     </form>
 
                     {# Quick filter tags #}
-                    <div class="d-flex flex-wrap justify-content-center gap-2 mt-4 small">
-                        <span class="text-white-50 align-self-center me-1">Popular:</span>
+                    <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 mt-md-4 small">
+                        <span class="text-white-50 align-self-center me-1 d-none d-sm-inline">Popular:</span>
                         <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
                             <i class="bi bi-laptop me-1"></i>Remote
                         </a>
@@ -87,50 +87,50 @@
         </div>
     </section>
 
-    {# Live platform stats section #}
-    <section class="py-5">
+    {# Live platform stats section (single compact row on mobile, spacious on tablet/desktop) #}
+    <section class="py-4 py-md-5">
         <div class="container">
-            <div class="row g-4">
+            <div class="row g-2 g-md-4">
                 {# Active jobs stat #}
-                <div class="col-md-4">
-                    <div class="card hover-card bg-white p-4 h-100">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-box">
+                <div class="col-4">
+                    <div class="card hover-card bg-white p-2 p-sm-3 p-md-4 h-100">
+                        <div class="d-flex flex-column flex-md-row align-items-center text-center text-md-start gap-2 gap-md-3">
+                            <div class="icon-box flex-shrink-0">
                                 <i class="bi bi-briefcase"></i>
                             </div>
                             <div>
                                 <h3 class="fw-bold mb-0">{{ total_jobs }}</h3>
-                                <p class="text-muted mb-0 small">Active Jobs & Internships</p>
+                                <p class="text-muted mb-0 small">Active Jobs</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {# Registered companies stat #}
-                <div class="col-md-4">
-                    <div class="card hover-card bg-white p-4 h-100">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-box">
+                <div class="col-4">
+                    <div class="card hover-card bg-white p-2 p-sm-3 p-md-4 h-100">
+                        <div class="d-flex flex-column flex-md-row align-items-center text-center text-md-start gap-2 gap-md-3">
+                            <div class="icon-box flex-shrink-0">
                                 <i class="bi bi-building"></i>
                             </div>
                             <div>
                                 <h3 class="fw-bold mb-0">{{ total_companies }}</h3>
-                                <p class="text-muted mb-0 small">Hiring Companies</p>
+                                <p class="text-muted mb-0 small">Companies</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {# Registered candidates stat #}
-                <div class="col-md-4">
-                    <div class="card hover-card bg-white p-4 h-100">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-box">
+                <div class="col-4">
+                    <div class="card hover-card bg-white p-2 p-sm-3 p-md-4 h-100">
+                        <div class="d-flex flex-column flex-md-row align-items-center text-center text-md-start gap-2 gap-md-3">
+                            <div class="icon-box flex-shrink-0">
                                 <i class="bi bi-people"></i>
                             </div>
                             <div>
                                 <h3 class="fw-bold mb-0">{{ total_candidates }}</h3>
-                                <p class="text-muted mb-0 small">Registered Candidates</p>
+                                <p class="text-muted mb-0 small">Candidates</p>
                             </div>
                         </div>
                     </div>
@@ -140,9 +140,9 @@
     </section>
 
     {# Explore by category section #}
-    <section class="py-4">
+    <section class="py-3 py-md-4">
         <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
                 <div>
                     <h2 class="fw-bold mb-1">Explore by Category</h2>
                     <p class="text-muted mb-0 small">Browse openings across popular domains</p>
@@ -152,17 +152,17 @@
                 </a>
             </div>
 
-            <div class="row g-3">
+            <div class="row g-2 g-sm-3">
                 {% for category in categories %}
-                    <div class="col-6 col-md-3">
+                    <div class="col-6 col-md-4 col-lg-3">
                         <a href="#" class="text-decoration-none text-dark">
                             <div class="card hover-card bg-white p-3 h-100">
-                                <div class="d-flex align-items-center gap-3">
+                                <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
                                     <div class="icon-box flex-shrink-0">
                                         <i class="bi bi-grid"></i>
                                     </div>
-                                    <div>
-                                        <h6 class="fw-bold mb-1">{{ category.name }}</h6>
+                                    <div class="min-w-0">
+                                        <h6 class="fw-bold mb-0 mb-sm-1">{{ category.name }}</h6>
                                         <span class="text-muted small">{{ category.job_count }} Open Roles</span>
                                     </div>
                                 </div>
@@ -173,7 +173,7 @@
                     <div class="col-12">
                         <div class="card bg-white border-0 shadow-sm p-4 text-center text-muted">
                             <i class="bi bi-folder2-open fs-2 mb-2 text-teal"></i>
-                            <p class="mb-0">No categories available yet. Add categories from the Admin Panel.</p>
+                            <p class="mb-0 small">No categories available yet. Add categories from the Admin Panel.</p>
                         </div>
                     </div>
                 {% endfor %}
@@ -182,9 +182,9 @@
     </section>
 
     {# Latest jobs and internships section #}
-    <section class="py-5">
+    <section class="py-4 py-md-5">
         <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
                 <div>
                     <h2 class="fw-bold mb-1">Latest Jobs & Internships</h2>
                     <p class="text-muted mb-0 small">Fresh opportunities posted recently</p>
@@ -194,12 +194,12 @@
                 </a>
             </div>
 
-            <div class="row g-4">
+            <div class="row g-3 g-md-4">
                 {% for job in latest_jobs %}
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card hover-card bg-white p-4 h-100 d-flex flex-column">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card hover-card bg-white p-3 p-md-4 h-100 d-flex flex-column">
                             {# Job type and work mode badges #}
-                            <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                 <span class="badge badge-teal rounded-pill px-3 py-2 fw-medium">
                                     {{ job.get_job_type_display }}
                                 </span>
@@ -216,7 +216,7 @@
                             </p>
 
                             {# Location, pay, and duration metadata #}
-                            <div class="small text-secondary mb-4 d-flex flex-column gap-2">
+                            <div class="small text-secondary mb-3 mb-md-4 d-flex flex-column gap-2">
                                 <div>
                                     <i class="bi bi-geo-alt text-teal me-2"></i>
                                     {{ job.location|default:"Remote" }}
@@ -245,7 +245,7 @@
                             </div>
 
                             {# Card footer with posted time and action button #}
-                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                            <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <small class="text-muted">
                                     <i class="bi bi-calendar3 me-1"></i>{{ job.created_at|timesince }} ago
                                 </small>
@@ -257,7 +257,7 @@
                     </div>
                 {% empty %}
                     <div class="col-12">
-                        <div class="card bg-white border-0 shadow-sm p-5 text-center">
+                        <div class="card bg-white border-0 shadow-sm p-4 p-md-5 text-center">
                             <div class="icon-box mx-auto mb-3">
                                 <i class="bi bi-briefcase"></i>
                             </div>
@@ -272,51 +272,57 @@
         </div>
     </section>
 
-    {# How it works section #}
-    <section class="py-5 bg-white border-top border-bottom">
+    {# How it works section (compact horizontal rows on mobile, 3-column grid on tablet/desktop) #}
+    <section class="py-4 py-md-5 bg-white border-top border-bottom">
         <div class="container">
-            <div class="text-center mb-5">
-                <h2 class="fw-bold mb-2">How JobPortal Works</h2>
-                <p class="text-muted mb-0">Three simple steps to get hired or hire top talent</p>
+            <div class="text-center mb-4 mb-md-5">
+                <h2 class="fw-bold mb-1 mb-md-2">How JobPortal Works</h2>
+                <p class="text-muted small mb-0">Three simple steps to get hired or hire top talent</p>
             </div>
 
-            <div class="row g-4 text-center">
+            <div class="row g-3 g-md-4">
                 {# Step 1 #}
-                <div class="col-md-4">
-                    <div class="p-3">
-                        <div class="icon-box mx-auto mb-3">
+                <div class="col-12 col-sm-4">
+                    <div class="p-2 p-md-3 d-flex d-sm-block align-items-start text-start text-sm-center gap-3">
+                        <div class="icon-box flex-shrink-0 mx-sm-auto mb-sm-3">
                             <i class="bi bi-person-badge"></i>
                         </div>
-                        <h5 class="fw-bold">1. Create Your Profile</h5>
-                        <p class="text-muted small mb-0">
-                            Sign up as a Job Seeker or Recruiter and add your skills, education, or company info.
-                        </p>
+                        <div>
+                            <h6 class="fw-bold mb-1">1. Create Your Profile</h6>
+                            <p class="text-muted small mb-0">
+                                Sign up as a Job Seeker or Recruiter and add your skills, education, or company info.
+                            </p>
+                        </div>
                     </div>
                 </div>
 
                 {# Step 2 #}
-                <div class="col-md-4">
-                    <div class="p-3">
-                        <div class="icon-box mx-auto mb-3">
+                <div class="col-12 col-sm-4">
+                    <div class="p-2 p-md-3 d-flex d-sm-block align-items-start text-start text-sm-center gap-3">
+                        <div class="icon-box flex-shrink-0 mx-sm-auto mb-sm-3">
                             <i class="bi bi-file-earmark-arrow-up"></i>
                         </div>
-                        <h5 class="fw-bold">2. Apply or Post Roles</h5>
-                        <p class="text-muted small mb-0">
-                            Candidates apply with PDF resumes while recruiters publish full-time or internship roles.
-                        </p>
+                        <div>
+                            <h6 class="fw-bold mb-1">2. Apply or Post Roles</h6>
+                            <p class="text-muted small mb-0">
+                                Candidates apply with PDF resumes while recruiters publish full-time or internship roles.
+                            </p>
+                        </div>
                     </div>
                 </div>
 
                 {# Step 3 #}
-                <div class="col-md-4">
-                    <div class="p-3">
-                        <div class="icon-box mx-auto mb-3">
+                <div class="col-12 col-sm-4">
+                    <div class="p-2 p-md-3 d-flex d-sm-block align-items-start text-start text-sm-center gap-3">
+                        <div class="icon-box flex-shrink-0 mx-sm-auto mb-sm-3">
                             <i class="bi bi-check2-circle"></i>
                         </div>
-                        <h5 class="fw-bold">3. Track & Get Hired</h5>
-                        <p class="text-muted small mb-0">
-                            Monitor live status updates from Pending to Shortlisted, Interview, and Hired.
-                        </p>
+                        <div>
+                            <h6 class="fw-bold mb-1">3. Track & Get Hired</h6>
+                            <p class="text-muted small mb-0">
+                                Monitor live status updates from Pending to Shortlisted, Interview, and Hired.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -325,14 +331,14 @@
 
     {# Call to action banner for guest users #}
     {% if not user.is_authenticated %}
-        <section class="py-5">
+        <section class="py-4 py-md-5">
             <div class="container">
-                <div class="hero-gradient text-white rounded-4 p-5 text-center shadow">
+                <div class="hero-gradient text-white rounded-4 p-4 p-md-5 text-center shadow">
                     <h2 class="fw-bold mb-2">Ready to Start Your Journey?</h2>
-                    <p class="text-white-50 mb-4">
+                    <p class="text-white-50 small mb-4">
                         Join as a Job Seeker to apply for roles, or as a Recruiter to find your next hire.
                     </p>
-                    <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <div class="d-flex justify-content-center flex-wrap gap-2 gap-sm-3">
                         <a href="{% url 'register' %}" class="btn btn-light text-dark fw-semibold rounded-pill px-4 py-2">
                             <i class="bi bi-person-plus me-1"></i>Register Free
                         </a>
