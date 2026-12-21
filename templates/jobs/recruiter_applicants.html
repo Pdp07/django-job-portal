@@ -1,0 +1,458 @@
+{% extends 'base.html' %}
+
+{% block title %}Received Applications - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Header row #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
+        <div>
+            <h3 class="fw-bold mb-1">Received Applications</h3>
+            <p class="text-muted small mb-0">
+                Filter candidates, select multiple applicants, and send interview or status updates in one click.
+            </p>
+        </div>
+        <a href="{% url 'my_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+            <i class="bi bi-briefcase me-1"></i>My Jobs
+        </a>
+    </div>
+
+    {# Status summary filter pills (horizontal scroll on mobile) #}
+    <div class="d-flex nav-tabs-scroll gap-2 pb-2 mb-3">
+        <a href="{% url 'recruiter_applicants' %}?status=all{% if selected_job %}&job={{ selected_job }}{% endif %}{% if selected_skill %}&skill={{ selected_skill }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="btn btn-sm rounded-pill px-3 text-nowrap {% if selected_status == 'all' %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %}">
+            All ({{ status_counts.all }})
+        </a>
+        <a href="{% url 'recruiter_applicants' %}?status=pending{% if selected_job %}&job={{ selected_job }}{% endif %}{% if selected_skill %}&skill={{ selected_skill }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="btn btn-sm rounded-pill px-3 text-nowrap {% if selected_status == 'pending' %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %}">
+            Pending ({{ status_counts.pending }})
+        </a>
+        <a href="{% url 'recruiter_applicants' %}?status=shortlisted{% if selected_job %}&job={{ selected_job }}{% endif %}{% if selected_skill %}&skill={{ selected_skill }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="btn btn-sm rounded-pill px-3 text-nowrap {% if selected_status == 'shortlisted' %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %}">
+            Shortlisted ({{ status_counts.shortlisted }})
+        </a>
+        <a href="{% url 'recruiter_applicants' %}?status=interview{% if selected_job %}&job={{ selected_job }}{% endif %}{% if selected_skill %}&skill={{ selected_skill }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="btn btn-sm rounded-pill px-3 text-nowrap {% if selected_status == 'interview' %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %}">
+            Interview ({{ status_counts.interview }})
+        </a>
+        <a href="{% url 'recruiter_applicants' %}?status=hired{% if selected_job %}&job={{ selected_job }}{% endif %}{% if selected_skill %}&skill={{ selected_skill }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="btn btn-sm rounded-pill px-3 text-nowrap {% if selected_status == 'hired' %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %}">
+            Hired ({{ status_counts.hired }})
+        </a>
+        <a href="{% url 'recruiter_applicants' %}?status=rejected{% if selected_job %}&job={{ selected_job }}{% endif %}{% if selected_skill %}&skill={{ selected_skill }}{% endif %}{% if selected_level %}&level={{ selected_level }}{% endif %}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+           class="btn btn-sm rounded-pill px-3 text-nowrap {% if selected_status == 'rejected' %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %}">
+            Rejected ({{ status_counts.rejected }})
+        </a>
+    </div>
+
+    {# Smart screening filter card #}
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-4">
+        <form method="get" action="{% url 'recruiter_applicants' %}" class="row g-2 align-items-center">
+            <input type="hidden" name="status" value="{{ selected_status }}">
+
+            <div class="col-12 col-md-4 col-lg-3">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white text-muted border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ search_query }}"
+                           class="form-control border-start-0 shadow-none"
+                           placeholder="Name, email, city, job...">
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                <select name="job" class="form-select form-select-sm shadow-none">
+                    <option value="">All Posted Jobs</option>
+                    {% for job in recruiter_jobs %}
+                        <option value="{{ job.id }}" {% if selected_job == job.id|stringformat:"s" %}selected{% endif %}>
+                            {{ job.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-3 col-md-2 col-lg-2">
+                <select name="skill" class="form-select form-select-sm shadow-none">
+                    <option value="">Any Skill</option>
+                    {% for skill in skills %}
+                        <option value="{{ skill.id }}" {% if selected_skill == skill.id|stringformat:"s" %}selected{% endif %}>
+                            {{ skill.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-6 col-sm-3 col-md-2 col-lg-2">
+                <select name="level" class="form-select form-select-sm shadow-none">
+                    <option value="">Any Level</option>
+                    <option value="fresher" {% if selected_level == 'fresher' %}selected{% endif %}>Fresher</option>
+                    <option value="experienced" {% if selected_level == 'experienced' %}selected{% endif %}>Experienced</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-lg-2 d-flex gap-1">
+                <button type="submit" class="btn btn-dark-modern btn-sm rounded-3 flex-grow-1 fw-medium">
+                    Filter
+                </button>
+                {% if has_active_filters %}
+                    <a href="{% url 'recruiter_applicants' %}?status={{ selected_status }}"
+                       class="btn btn-outline-secondary btn-sm rounded-3" title="Clear filters">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {% if applications %}
+        {# Bulk action form wrapping both the action bar and the applicant list #}
+        <form method="post" action="{% url 'bulk_update_applications' %}" id="bulkActionForm">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+            {# Bulk action bar (shown automatically when one or more candidates are selected) #}
+            <div class="auth-panel text-white rounded-4 p-3 p-md-4 mb-3 shadow-sm d-none" id="bulkActionBar">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge accent-badge rounded-pill px-3 py-2 fw-semibold">
+                            <span id="selectedCount">0</span> Selected
+                        </span>
+                        <span class="small text-white-50">Update status & email all selected candidates at once</span>
+                    </div>
+                    <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" id="clearSelectionBtn">
+                        Clear
+                    </button>
+                </div>
+
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-sm-4 col-lg-3">
+                        <select name="bulk_status" class="form-select form-select-sm shadow-none" required>
+                            <option value="">Choose new status...</option>
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-sm-8 col-lg-5">
+                        <input type="text" name="recruiter_note"
+                               class="form-control form-control-sm shadow-none"
+                               placeholder="Optional message / interview date, time & Meet link...">
+                    </div>
+
+                    <div class="col-7 col-sm-6 col-lg-2">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="send_email" id="bulkSendEmail" checked>
+                            <label class="form-check-label small text-white" for="bulkSendEmail">
+                                Auto-Email
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-5 col-sm-6 col-lg-2 d-grid">
+                        <button type="submit" class="btn btn-light text-dark btn-sm rounded-pill fw-semibold">
+                            <i class="bi bi-send-check me-1"></i>Apply
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {# Applicants list container #}
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                {# Tablet & Desktop table view #}
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small text-uppercase text-muted">
+                            <tr>
+                                <th class="ps-4 py-3" style="width: 44px;">
+                                    <input class="form-check-input select-all-checkbox" type="checkbox" title="Select all on page">
+                                </th>
+                                <th class="py-3">Candidate</th>
+                                <th class="py-3">Applied Role</th>
+                                <th class="py-3 d-none d-lg-table-cell">Skills & Level</th>
+                                <th class="py-3">Status</th>
+                                <th class="pe-4 py-3 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <input class="form-check-input app-checkbox" type="checkbox"
+                                               name="application_ids" value="{{ app.pk }}">
+                                    </td>
+
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            {% if app.applicant.candidate_profile.profile_pic %}
+                                                <img src="{{ app.applicant.candidate_profile.profile_pic.url }}" alt="Avatar"
+                                                     class="rounded-circle object-fit-cover flex-shrink-0" width="38" height="38">
+                                            {% else %}
+                                                <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center flex-shrink-0 text-teal"
+                                                     style="width: 38px; height: 38px;">
+                                                    <i class="bi bi-person"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div class="min-w-0">
+                                                <div class="fw-semibold text-dark">
+                                                    {{ app.applicant.get_full_name|default:app.applicant.username }}
+                                                </div>
+                                                <small class="text-muted d-block">{{ app.applicant.email }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td class="py-3">
+                                        <div class="fw-medium text-dark small">{{ app.job.title }}</div>
+                                        <small class="text-muted">{{ app.applied_at|date:"d M Y" }}</small>
+                                    </td>
+
+                                    <td class="py-3 d-none d-lg-table-cell">
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% if app.applicant.candidate_profile %}
+                                                <span class="badge bg-light text-secondary border rounded-pill fw-normal">
+                                                    {% if app.applicant.candidate_profile.is_fresher %}Fresher{% else %}Experienced{% endif %}
+                                                </span>
+                                                {% for skill in app.applicant.candidate_profile.skills.all|slice:":3" %}
+                                                    <span class="badge badge-teal rounded-pill fw-normal">{{ skill.name }}</span>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </div>
+                                    </td>
+
+                                    <td class="py-3 text-nowrap">
+                                        {% if app.status == 'hired' %}
+                                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'rejected' %}
+                                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'interview' %}
+                                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'shortlisted' %}
+                                            <span class="badge badge-teal rounded-pill px-3 py-1">{{ app.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning-subtle text-dark rounded-pill px-3 py-1">{{ app.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="pe-4 py-3 text-end text-nowrap">
+                                        <div class="d-inline-flex align-items-center gap-1">
+                                            {% if app.resume %}
+                                                <a href="{{ app.resume.url }}" target="_blank"
+                                                   class="btn btn-outline-secondary btn-sm rounded-pill px-2" title="Open Resume">
+                                                    <i class="bi bi-file-earmark-pdf text-teal"></i>
+                                                </a>
+                                            {% endif %}
+                                            <a href="{% url 'application_detail' app.pk %}"
+                                               class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                                                Review
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {# Mobile stacked card view (below md breakpoint) #}
+                <div class="d-md-none">
+                    {# Mobile select-all bar #}
+                    <div class="bg-light border-bottom px-3 py-2 d-flex justify-content-between align-items-center">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input select-all-checkbox" type="checkbox" id="mobileSelectAll">
+                            <label class="form-check-label small fw-semibold text-muted" for="mobileSelectAll">
+                                Select all on this page
+                            </label>
+                        </div>
+                        <small class="text-muted">{{ total_results }} result{{ total_results|pluralize }}</small>
+                    </div>
+
+                    {% for app in applications %}
+                        <div class="mobile-list-item p-3">
+                            <div class="d-flex align-items-start gap-2 mb-2">
+                                <input class="form-check-input app-checkbox mt-1 flex-shrink-0" type="checkbox"
+                                       name="application_ids" value="{{ app.pk }}">
+
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <div class="fw-bold text-dark">
+                                            {{ app.applicant.get_full_name|default:app.applicant.username }}
+                                        </div>
+                                        {% if app.status == 'hired' %}
+                                            <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 flex-shrink-0">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'rejected' %}
+                                            <span class="badge bg-danger-subtle text-danger rounded-pill px-2 py-1 flex-shrink-0">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'interview' %}
+                                            <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 flex-shrink-0">{{ app.get_status_display }}</span>
+                                        {% elif app.status == 'shortlisted' %}
+                                            <span class="badge badge-teal rounded-pill px-2 py-1 flex-shrink-0">{{ app.get_status_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning-subtle text-dark rounded-pill px-2 py-1 flex-shrink-0">{{ app.get_status_display }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted d-block">{{ app.applicant.email }}</small>
+                                    <div class="small text-secondary mt-1">
+                                        <i class="bi bi-briefcase text-teal me-1"></i>{{ app.job.title }}
+                                        &middot; {{ app.applied_at|date:"d M Y" }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if app.applicant.candidate_profile and app.applicant.candidate_profile.skills.all %}
+                                <div class="d-flex flex-wrap gap-1 mb-3 ps-4">
+                                    {% for skill in app.applicant.candidate_profile.skills.all|slice:":3" %}
+                                        <span class="badge badge-teal rounded-pill fw-normal">{{ skill.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex gap-2 ps-4">
+                                {% if app.resume %}
+                                    <a href="{{ app.resume.url }}" target="_blank"
+                                       class="btn btn-outline-dark-modern btn-sm rounded-pill px-3 flex-fill text-center">
+                                        <i class="bi bi-file-earmark-pdf text-teal me-1"></i>Resume
+                                    </a>
+                                {% endif %}
+                                <a href="{% url 'application_detail' app.pk %}"
+                                   class="btn btn-dark-modern btn-sm rounded-pill px-3 flex-fill text-center">
+                                    Review & Update
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Pagination footer #}
+                {% if page_obj.has_other_pages %}
+                    <div class="card-footer bg-white border-top px-3 px-md-4 py-3 d-flex flex-wrap justify-content-center justify-content-sm-between align-items-center gap-2">
+                        <small class="text-muted">
+                            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_results }} applications
+                        </small>
+                        <nav aria-label="Applicants pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link text-dark"
+                                           href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                            Previous
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                                {% endif %}
+
+                                <li class="page-item disabled">
+                                    <span class="page-link text-dark fw-semibold">
+                                        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link text-dark"
+                                           href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                            Next
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                {% endif %}
+            </div>
+        </form>
+    {% else %}
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center">
+            <div class="icon-box mx-auto mb-3">
+                <i class="bi bi-people"></i>
+            </div>
+            <h5 class="fw-bold mb-1">No Applications Found</h5>
+            <p class="text-muted small mb-4">
+                {% if has_active_filters or selected_status != 'all' %}
+                    No candidates match your current filters. Try resetting them.
+                {% else %}
+                    Once job seekers apply to your posted openings, they will appear here.
+                {% endif %}
+            </p>
+            {% if has_active_filters or selected_status != 'all' %}
+                <div>
+                    <a href="{% url 'recruiter_applicants' %}" class="btn btn-outline-dark-modern rounded-pill px-4">
+                        Reset All Filters
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+{# Sync desktop and mobile checkboxes and toggle the bulk action bar #}
+<script>
+    (function () {
+        const checkboxes = Array.from(document.querySelectorAll('.app-checkbox'));
+        const selectAllBoxes = Array.from(document.querySelectorAll('.select-all-checkbox'));
+        const bulkBar = document.getElementById('bulkActionBar');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const clearBtn = document.getElementById('clearSelectionBtn');
+
+        if (!checkboxes.length || !bulkBar) return;
+
+        function getUniqueIds() {
+            return new Set(checkboxes.map(cb => cb.value));
+        }
+
+        function getSelectedIds() {
+            return new Set(checkboxes.filter(cb => cb.checked).map(cb => cb.value));
+        }
+
+        function refreshUI() {
+            const selected = getSelectedIds();
+            const totalUnique = getUniqueIds().size;
+
+            selectedCountEl.textContent = selected.size;
+            bulkBar.classList.toggle('d-none', selected.size === 0);
+
+            selectAllBoxes.forEach(sa => {
+                sa.checked = totalUnique > 0 && selected.size === totalUnique;
+                sa.indeterminate = selected.size > 0 && selected.size < totalUnique;
+            });
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', function () {
+                // Keep desktop and mobile checkboxes for the same application in sync
+                checkboxes.forEach(other => {
+                    if (other.value === cb.value) other.checked = cb.checked;
+                });
+                refreshUI();
+            });
+        });
+
+        selectAllBoxes.forEach(sa => {
+            sa.addEventListener('change', function () {
+                checkboxes.forEach(cb => cb.checked = sa.checked);
+                refreshUI();
+            });
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                checkboxes.forEach(cb => cb.checked = false);
+                refreshUI();
+            });
+        }
+    })();
+</script>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Recruiter Workspace
+    </div>
+</footer>
+{% endblock %}

@@ -55,7 +55,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'recruiter_applicants' %}">
                                 <i class="bi bi-people me-1"></i>Applicants
                             </a>
                         </li>
@@ -71,7 +71,7 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">
+                            <a class="nav-link" href="{% url 'browse_jobs' %}">
                                 <i class="bi bi-search me-1"></i>Browse Jobs
                             </a>
                         </li>
@@ -171,9 +171,9 @@
                 <div class="col-6 col-md-4">
                     <h6 class="fw-semibold text-white mb-2 mb-md-3">For Job Seekers</h6>
                     <ul class="list-unstyled small text-secondary mb-0">
-                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Browse Jobs</a></li>
-                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Internships</a></li>
-                        <li class="mb-0"><a href="#" class="text-decoration-none text-secondary">Remote Roles</a></li>
+                        <li class="mb-2"><a href="{% url 'browse_jobs' %}" class="text-decoration-none text-secondary">Browse Jobs</a></li>
+                        <li class="mb-2"><a href="{% url 'browse_jobs' %}?job_type=internship" class="text-decoration-none text-secondary">Internships</a></li>
+                        <li class="mb-0"><a href="{% url 'browse_jobs' %}?work_mode=remote" class="text-decoration-none text-secondary">Remote Roles</a></li>
                     </ul>
                 </div>
 
@@ -182,7 +182,7 @@
                     <h6 class="fw-semibold text-white mb-2 mb-md-3">For Recruiters</h6>
                     <ul class="list-unstyled small text-secondary mb-0">
                         <li class="mb-2"><a href="{% url 'post_job' %}" class="text-decoration-none text-secondary">Post a Job</a></li>
-                        <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">Manage Applicants</a></li>
+                        <li class="mb-2"><a href="{% url 'recruiter_applicants' %}" class="text-decoration-none text-secondary">Manage Applicants</a></li>
                         <li class="mb-0"><a href="{% url 'recruiter_profile' %}" class="text-decoration-none text-secondary">Company Profile</a></li>
                     </ul>
                 </div>

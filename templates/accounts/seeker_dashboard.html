@@ -32,7 +32,7 @@
             </div>
 
             <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
-                <a href="#" class="btn btn-light text-dark btn-sm py-2 fw-semibold rounded-pill px-3 px-sm-4 flex-fill flex-sm-grow-0 text-center">
+                <a href="{% url 'browse_jobs' %}" class="btn btn-light text-dark btn-sm py-2 fw-semibold rounded-pill px-3 px-sm-4 flex-fill flex-sm-grow-0 text-center">
                     <i class="bi bi-search me-1"></i>Browse Jobs
                 </a>
                 <a href="{% url 'seeker_profile' %}" class="btn btn-outline-light btn-sm py-2 fw-medium rounded-pill px-3 flex-fill flex-sm-grow-0 text-center">
@@ -112,7 +112,7 @@
                 <h5 class="fw-bold mb-0">My Applications</h5>
                 <small class="text-muted">Live status of jobs and internships you have applied to</small>
             </div>
-            <a href="#" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+            <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
                 <i class="bi bi-search me-1"></i>Find More Roles
             </a>
         </div>
@@ -146,7 +146,7 @@
                                     </span>
                                 </td>
                                 <td class="pe-4 py-3 text-end text-nowrap">
-                                    <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                    <a href="{% url 'job_detail' app.job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
                                         View Job
                                     </a>
                                 </td>
@@ -172,7 +172,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center pt-1">
                             <small class="text-muted">Applied {{ app.applied_at|date:"d M Y" }}</small>
-                            <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                            <a href="{% url 'job_detail' app.job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
                                 View Job
                             </a>
                         </div>
@@ -189,7 +189,7 @@
                 <p class="text-muted small mb-4">
                     You haven't applied to any role yet. Explore active jobs and internships below to get started.
                 </p>
-                <a href="#" class="btn btn-dark-modern rounded-pill px-4">
+                <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern rounded-pill px-4">
                     <i class="bi bi-search me-1"></i>Explore Open Roles
                 </a>
             </div>
@@ -202,7 +202,7 @@
             <h5 class="fw-bold mb-0">Latest Openings for You</h5>
             <small class="text-muted">Freshly posted jobs and internships</small>
         </div>
-        <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+        <a href="{% url 'browse_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
             View All <i class="bi bi-arrow-right ms-1"></i>
         </a>
     </div>
@@ -246,7 +246,7 @@
 
                     <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <small class="text-muted">{{ job.created_at|timesince }} ago</small>
-                        <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                        <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
                             View Details
                         </a>
                     </div>

@@ -11,16 +11,21 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load environment variables from the project root .env file
+load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-1s5x-$jh3f&ifrlc1!0)_z81igohzv#t)18o&%cqi!i=o04!n9"
+# Keep the secret key private in .env (do not hardcode it in settings.py)
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -126,12 +131,42 @@ STATIC_URL = "static/"
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
-    },
-}
 
+# Read email settings from .env (falls back to console backend if .env is missing)
+_email_backend = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+_email_host = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+_email_port = int(os.getenv('EMAIL_PORT', '587'))
+_email_use_tls = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
+_email_user = os.getenv('EMAIL_HOST_USER', '')
+_email_password = os.getenv('EMAIL_HOST_PASSWORD', '')
+
+# Pass SMTP options only when using the SMTP backend (console backend does not accept them)
+if _email_backend == 'django.core.mail.backends.smtp.EmailBackend':
+    MAILERS = {
+        'default': {
+            'BACKEND': _email_backend,
+            'OPTIONS': {
+                'host': _email_host,
+                'port': _email_port,
+                'use_tls': _email_use_tls,
+                'username': _email_user,
+                'password': _email_password,
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': _email_backend,
+        },
+    }
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    f'JobPortal <{_email_user}>' if _email_user else 'JobPortal <noreply@jobportal.local>',
+)
+
+# For static files
 STATIC_URL = "static/"
 STATICFILES_DIRS = [ BASE_DIR / "static"]
 
@@ -142,3 +177,6 @@ AUTH_USER_MODEL = 'accounts.CustomUser'
 
 # Redirect unauthenticated users to the custom login page
 LOGIN_URL = 'login'
+
+# Allow same-origin iframes so recruiters can preview PDF resumes inline
+X_FRAME_OPTIONS = 'SAMEORIGIN'

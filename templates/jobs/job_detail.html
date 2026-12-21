@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Back link #}
+    <div class="mb-3">
+        <a href="{% url 'browse_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Back to Jobs
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {# Left Column: Full Job & Company Details #}
+        <div class="col-lg-8">
+            {# Hero Header Card #}
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="auth-panel text-white p-3 p-sm-4 p-md-5">
+                    <div class="d-flex align-items-start gap-3 gap-md-4">
+                        {% if job.recruiter.company_profile.logo %}
+                            <img src="{{ job.recruiter.company_profile.logo.url }}" alt="Company Logo"
+                                 class="avatar-banner rounded-4 object-fit-cover bg-white border border-2 border-white flex-shrink-0">
+                        {% else %}
+                            <div class="avatar-banner rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25 d-flex align-items-center justify-content-center flex-shrink-0">
+                                <i class="bi bi-building fs-3 text-white"></i>
+                            </div>
+                        {% endif %}
+
+                        <div class="min-w-0">
+                            <div class="d-flex flex-wrap gap-2 mb-2">
+                                <span class="badge accent-badge rounded-pill px-3 py-1 fw-medium">
+                                    {{ job.get_job_type_display }}
+                                </span>
+                                <span class="badge bg-white bg-opacity-10 text-white rounded-pill px-3 py-1 fw-medium">
+                                    <i class="bi bi-laptop me-1"></i>{{ job.get_work_mode_display }}
+                                </span>
+                                {% if job.category %}
+                                    <span class="badge bg-white bg-opacity-10 text-white rounded-pill px-3 py-1 fw-medium">
+                                        {{ job.category.name }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <h2 class="fw-bold mb-1">{{ job.title }}</h2>
+                            <p class="text-white-50 small mb-0">
+                                {{ job.recruiter.company_profile.company_name|default:job.recruiter.username }}
+                                &middot; Posted {{ job.created_at|timesince }} ago
+                                &middot; {{ applicant_count }} applicant{{ applicant_count|pluralize }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {# Key Role Highlights Grid #}
+                <div class="card-body p-3 p-sm-4">
+                    <div class="row g-3 pb-4 border-bottom">
+                        <div class="col-6 col-sm-4">
+                            <small class="text-muted d-block">Compensation</small>
+                            <span class="fw-semibold small text-dark">
+                                {% if job.pay_period == 'unpaid' %}
+                                    Unpaid
+                                {% elif job.min_pay and job.max_pay %}
+                                    &#8377;{{ job.min_pay }} - &#8377;{{ job.max_pay }} ({{ job.get_pay_period_display }})
+                                {% elif job.min_pay %}
+                                    &#8377;{{ job.min_pay }} ({{ job.get_pay_period_display }})
+                                {% else %}
+                                    Not Disclosed
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="col-6 col-sm-4">
+                            <small class="text-muted d-block">Location</small>
+                            <span class="fw-semibold small text-dark">{{ job.location|default:"Remote" }}</span>
+                        </div>
+
+                        <div class="col-6 col-sm-4">
+                            <small class="text-muted d-block">Experience</small>
+                            <span class="fw-semibold small text-dark">{{ job.get_experience_required_display }}</span>
+                        </div>
+
+                        <div class="col-6 col-sm-4">
+                            <small class="text-muted d-block">Openings</small>
+                            <span class="fw-semibold small text-dark">{{ job.openings }} position{{ job.openings|pluralize }}</span>
+                        </div>
+
+                        {% if job.duration_months %}
+                            <div class="col-6 col-sm-4">
+                                <small class="text-muted d-block">Duration</small>
+                                <span class="fw-semibold small text-dark">
+                                    {{ job.duration_months }} Month{{ job.duration_months|pluralize }}
+                                    {% if job.has_ppo %}<span class="badge bg-success-subtle text-success ms-1">PPO</span>{% endif %}
+                                </span>
+                            </div>
+                        {% endif %}
+
+                        <div class="col-6 col-sm-4">
+                            <small class="text-muted d-block">Apply By</small>
+                            <span class="fw-semibold small {% if is_expired %}text-danger{% else %}text-dark{% endif %}">
+                                {% if job.deadline %}{{ job.deadline|date:"d M Y" }}{% else %}Open until filled{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    {# Required Skills #}
+                    {% if job.skills_required.all %}
+                        <div class="py-4 border-bottom">
+                            <h6 class="fw-bold mb-2">Required Skills</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for skill in job.skills_required.all %}
+                                    <span class="badge badge-teal rounded-pill px-3 py-2 fw-medium">
+                                        {{ skill.name }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Full Description #}
+                    <div class="pt-4">
+                        <h6 class="fw-bold mb-2">Role Description</h6>
+                        <div class="text-secondary small lh-lg">
+                            {{ job.description|linebreaksbr }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# About Company Card #}
+            {% if job.recruiter.company_profile %}
+                <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h6 class="fw-bold mb-0">
+                            About {{ job.recruiter.company_profile.company_name }}
+                        </h6>
+                        {% if job.recruiter.company_profile.website %}
+                            <a href="{{ job.recruiter.company_profile.website }}" target="_blank"
+                               class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                <i class="bi bi-globe me-1"></i>Website
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+                        {% if job.recruiter.company_profile.industry %}
+                            <span><i class="bi bi-briefcase text-teal me-1"></i>{{ job.recruiter.company_profile.industry }}</span>
+                        {% endif %}
+                        {% if job.recruiter.company_profile.company_size %}
+                            <span><i class="bi bi-people text-teal me-1"></i>{{ job.recruiter.company_profile.get_company_size_display }}</span>
+                        {% endif %}
+                        {% if job.recruiter.company_profile.location %}
+                            <span><i class="bi bi-geo-alt text-teal me-1"></i>{{ job.recruiter.company_profile.location }}</span>
+                        {% endif %}
+                    </div>
+
+                    {% if job.recruiter.company_profile.description %}
+                        <p class="small text-secondary mb-0">{{ job.recruiter.company_profile.description }}</p>
+                    {% else %}
+                        <p class="small text-muted mb-0">No additional company description provided.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        {# Right Column: Apply with Resume Panel #}
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 sticky-lg-top" style="top: 90px;">
+                <h5 class="fw-bold mb-1">Apply for this Role</h5>
+
+                {% if is_owner %}
+                    <p class="text-muted small mb-3">You posted this opening. Manage or update it anytime.</p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'recruiter_applicants' %}?job={{ job.pk }}" class="btn btn-dark-modern rounded-pill fw-semibold">
+                            <i class="bi bi-people me-1"></i>View Applicants ({{ applicant_count }})
+                        </a>
+                        <a href="{% url 'edit_job' job.pk %}" class="btn btn-dark-modern rounded-pill fw-semibold">
+                            <i class="bi bi-pencil me-1"></i>Edit Job
+                        </a>
+                        <a href="{% url 'my_jobs' %}" class="btn btn-outline-dark-modern rounded-pill">
+                            Go to My Jobs
+                        </a>
+                    </div>
+
+                {% elif not user.is_authenticated %}
+                    <p class="text-muted small mb-4">
+                        Sign in or create a free Job Seeker account to submit your resume and track application status.
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'login' %}" class="btn btn-dark-modern rounded-pill py-2 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Sign In to Apply
+                        </a>
+                        <a href="{% url 'register' %}" class="btn btn-outline-dark-modern rounded-pill py-2">
+                            Create Free Account
+                        </a>
+                    </div>
+
+                {% elif not is_seeker %}
+                    <div class="alert alert-light border small text-muted mb-0 mt-2">
+                        <i class="bi bi-info-circle text-teal me-1"></i>
+                        Applications are available for Job Seeker accounts only.
+                    </div>
+
+                {% elif existing_application %}
+                    {% if existing_application.recruiter_note %}
+                        <div class="border-top pt-2 mt-2 small text-dark">
+                            <strong class="text-teal d-block">Message from Recruiter:</strong>
+                            {{ existing_application.recruiter_note|linebreaksbr }}
+                        </div>
+                    {% endif %}
+                    <div class="bg-light rounded-3 p-3 mt-2 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold small text-dark">Application Submitted</span>
+                            <span class="badge badge-teal rounded-pill px-3 py-1">
+                                {{ existing_application.get_status_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted d-block mb-2">
+                            Applied on {{ existing_application.applied_at|date:"d M Y" }}
+                        </small>
+                        {% if existing_application.resume %}
+                            <a href="{{ existing_application.resume.url }}" target="_blank"
+                               class="btn btn-outline-dark-modern btn-sm w-100 rounded-3">
+                                <i class="bi bi-file-earmark-pdf text-teal me-1"></i>View Submitted Resume
+                            </a>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'seeker_dashboard' %}" class="btn btn-dark-modern btn-sm py-2 rounded-pill w-100 fw-semibold">
+                        Track on Dashboard
+                    </a>
+
+                {% elif not can_apply %}
+                    <div class="alert alert-secondary border-0 small mb-0 mt-2">
+                        <i class="bi bi-lock me-1"></i>
+                        {% if is_expired %}
+                            The application deadline for this role has passed.
+                        {% else %}
+                            This opening is currently closed by the recruiter.
+                        {% endif %}
+                    </div>
+
+                {% else %}
+                    <p class="text-muted small mb-3">Submit your resume and an optional short note to the recruiter.</p>
+
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        {% if apply_form.non_field_errors %}
+                            <div class="alert alert-danger py-2 small">{{ apply_form.non_field_errors|striptags }}</div>
+                        {% endif %}
+
+                        {# Option to reuse default resume saved in CandidateProfile #}
+                        {% if has_profile_resume %}
+                            <div class="bg-light border rounded-3 p-3 mb-3">
+                                <div class="form-check mb-1">
+                                    {{ apply_form.use_profile_resume }}
+                                    <label class="form-check-label small fw-semibold" for="id_use_profile_resume">
+                                        Use my saved profile resume
+                                    </label>
+                                </div>
+                                <a href="{{ candidate_profile.resume.url }}" target="_blank" class="small text-teal text-decoration-none">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>Preview saved resume
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        {# Upload new or custom resume #}
+                        <div class="mb-3" id="custom-resume-wrapper">
+                            <label class="form-label fw-semibold small" for="id_application_resume">
+                                {% if has_profile_resume %}Or Upload a Different Resume{% else %}Upload Resume (PDF / DOC) *{% endif %}
+                            </label>
+                            {{ apply_form.resume }}
+                            <div class="form-text small">PDF, DOC, or DOCX (max 5 MB).</div>
+                            {% if apply_form.resume.errors %}
+                                <div class="text-danger small mt-1">{{ apply_form.resume.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        {# Cover note #}
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold small" for="{{ apply_form.cover_note.id_for_label }}">
+                                Cover Note (Optional)
+                            </label>
+                            {{ apply_form.cover_note }}
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-dark-modern rounded-pill py-2 fw-semibold">
+                                <i class="bi bi-send-check me-1"></i>Submit Application
+                            </button>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# Similar Openings Section #}
+    {% if similar_jobs %}
+        <div class="mt-5">
+            <h5 class="fw-bold mb-3">Similar Openings</h5>
+            <div class="row g-3">
+                {% for sjob in similar_jobs %}
+                    <div class="col-12 col-md-4">
+                        <div class="card hover-card bg-white p-3 h-100 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                <span class="badge badge-teal rounded-pill px-2 py-1 fw-medium">{{ sjob.get_job_type_display }}</span>
+                                <span class="badge bg-light text-secondary border rounded-pill px-2 py-1">{{ sjob.get_work_mode_display }}</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">{{ sjob.title }}</h6>
+                            <small class="text-muted mb-3">
+                                {{ sjob.recruiter.company_profile.company_name|default:sjob.recruiter.username }}
+                                &middot; {{ sjob.location|default:"Remote" }}
+                            </small>
+                            <div class="mt-auto">
+                                <a href="{% url 'job_detail' sjob.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

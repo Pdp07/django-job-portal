@@ -24,7 +24,7 @@
                     </p>
 
                     {# Compact responsive search bar card #}
-                    <form action="#" method="get" class="bg-white p-2 p-md-3 rounded-4 shadow-lg mt-3 mt-md-4">
+                    <form action="{% url 'browse_jobs' %}" method="get" class="bg-white p-2 p-md-3 rounded-4 shadow-lg mt-3 mt-md-4">
                         <div class="row g-2 align-items-center">
                             {# Keyword input #}
                             <div class="col-12 col-md-4">
@@ -69,16 +69,16 @@
                     {# Quick filter tags #}
                     <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 mt-md-4 small">
                         <span class="text-white-50 align-self-center me-1 d-none d-sm-inline">Popular:</span>
-                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                        <a href="{% url 'browse_jobs' %}?work_mode=remote" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
                             <i class="bi bi-laptop me-1"></i>Remote
                         </a>
-                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                        <a href="{% url 'browse_jobs' %}?job_type=internship" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
                             <i class="bi bi-mortarboard me-1"></i>Internship
                         </a>
-                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                        <a href="{% url 'browse_jobs' %}?q=Python" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
                             <i class="bi bi-code-slash me-1"></i>Python / Django
                         </a>
-                        <a href="#" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
+                        <a href="{% url 'browse_jobs' %}?job_type=full_time" class="badge bg-white bg-opacity-10 text-white text-decoration-none rounded-pill px-3 py-2 border border-white border-opacity-10">
                             <i class="bi bi-briefcase me-1"></i>Full-time
                         </a>
                     </div>
@@ -147,7 +147,7 @@
                     <h2 class="fw-bold mb-1">Explore by Category</h2>
                     <p class="text-muted mb-0 small">Browse openings across popular domains</p>
                 </div>
-                <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                <a href="href="{% url 'browse_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
                     All Jobs <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -155,7 +155,7 @@
             <div class="row g-2 g-sm-3">
                 {% for category in categories %}
                     <div class="col-6 col-md-4 col-lg-3">
-                        <a href="#" class="text-decoration-none text-dark">
+                        <a href="{% url 'browse_jobs' %}?category={{ category.id }}" class="text-decoration-none text-dark">
                             <div class="card hover-card bg-white p-3 h-100">
                                 <div class="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-2 gap-sm-3">
                                     <div class="icon-box flex-shrink-0">
@@ -189,7 +189,7 @@
                     <h2 class="fw-bold mb-1">Latest Jobs & Internships</h2>
                     <p class="text-muted mb-0 small">Fresh opportunities posted recently</p>
                 </div>
-                <a href="#" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                <a href="href="{% url 'browse_jobs' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
                     Browse All <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -249,7 +249,7 @@
                                 <small class="text-muted">
                                     <i class="bi bi-calendar3 me-1"></i>{{ job.created_at|timesince }} ago
                                 </small>
-                                <a href="#" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
                                     View Details
                                 </a>
                             </div>

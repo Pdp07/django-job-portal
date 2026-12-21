@@ -1,5 +1,6 @@
 from django import forms
-from .models import Job
+from .models import Job, Application
+import os
 
 
 # Reusable form for creating and editing jobs or internships
@@ -69,5 +70,56 @@ class JobForm(forms.ModelForm):
 
         if openings is not None and openings < 1:
             self.add_error('openings', 'There must be at least 1 opening.')
+
+        return cleaned_data
+    
+# Form for candidates applying to a job with either saved or newly uploaded resume
+class ApplicationForm(forms.ModelForm):
+    use_profile_resume = forms.BooleanField(
+        required=False,
+        widget=forms.CheckboxInput(attrs={
+            'class': 'form-check-input',
+            'id': 'id_use_profile_resume',
+        }),
+    )
+
+    class Meta:
+        model = Application
+        fields = ['resume', 'cover_note']
+        widgets = {
+            'resume': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': '.pdf,.doc,.docx',
+                'id': 'id_application_resume',
+            }),
+            'cover_note': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Briefly explain why you are a good fit for this role (optional)...',
+            }),
+        }
+
+    def __init__(self, *args, has_profile_resume=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.has_profile_resume = has_profile_resume
+        # Validation handled in clean() so profile resume reuse works cleanly
+        self.fields['resume'].required = False
+        if has_profile_resume and not self.is_bound:
+            self.fields['use_profile_resume'].initial = True
+
+    def clean(self):
+        cleaned_data = super().clean()
+        resume = cleaned_data.get('resume')
+        use_profile_resume = cleaned_data.get('use_profile_resume')
+
+        if not resume and not (use_profile_resume and self.has_profile_resume):
+            self.add_error('resume', 'Please upload your resume (PDF, DOC, or DOCX) to apply.')
+
+        if resume:
+            ext = os.path.splitext(resume.name)[1].lower()
+            if ext not in ('.pdf', '.doc', '.docx'):
+                self.add_error('resume', 'Only PDF, DOC, and DOCX files are allowed.')
+            elif resume.size > 5 * 1024 * 1024:
+                self.add_error('resume', 'Resume file size must be 5 MB or less.')
 
         return cleaned_data

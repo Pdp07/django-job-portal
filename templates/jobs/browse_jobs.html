@@ -1,0 +1,352 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Jobs & Internships - JobPortal{% endblock %}
+
+{% block content %}
+{# Compact Dark Slate Search Header #}
+<section class="hero-gradient text-white py-4">
+    <div class="container">
+        <div class="row align-items-center gy-3">
+            <div class="col-lg-5">
+                <h2 class="fw-bold mb-1">Browse Jobs & Internships</h2>
+                <p class="text-white-50 small mb-0">
+                    Showing <strong class="text-white">{{ total_results }}</strong> active opening{{ total_results|pluralize }}
+                </p>
+            </div>
+
+            {# Quick top search bar #}
+            <div class="col-lg-7">
+                <form method="get" action="{% url 'browse_jobs' %}" class="bg-white p-2 rounded-4 shadow-sm">
+                    {# Preserve sidebar filters when searching from top bar #}
+                    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    {% if selected_job_type %}<input type="hidden" name="job_type" value="{{ selected_job_type }}">{% endif %}
+                    {% if selected_work_mode %}<input type="hidden" name="work_mode" value="{{ selected_work_mode }}">{% endif %}
+                    {% if selected_experience %}<input type="hidden" name="experience" value="{{ selected_experience }}">{% endif %}
+                    {% if sort_by %}<input type="hidden" name="sort" value="{{ sort_by }}">{% endif %}
+
+                    <div class="row g-2 align-items-center">
+                        <div class="col-12 col-sm-5">
+                            <div class="input-group input-group-sm bg-light rounded-3 px-1">
+                                <span class="input-group-text bg-transparent border-0 text-muted pe-1">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" name="q" value="{{ search_query }}"
+                                       class="form-control bg-transparent border-0 shadow-none"
+                                       placeholder="Title, skill, company...">
+                            </div>
+                        </div>
+                        <div class="col-7 col-sm-4">
+                            <div class="input-group input-group-sm bg-light rounded-3 px-1">
+                                <span class="input-group-text bg-transparent border-0 text-muted pe-1">
+                                    <i class="bi bi-geo-alt"></i>
+                                </span>
+                                <input type="text" name="location" value="{{ location_query }}"
+                                       class="form-control bg-transparent border-0 shadow-none"
+                                       placeholder="City or Remote">
+                            </div>
+                        </div>
+                        <div class="col-5 col-sm-3 d-grid">
+                            <button type="submit" class="btn btn-dark-modern btn-sm py-2 rounded-3 fw-semibold">
+                                Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-3 py-md-4">
+
+    {# Mobile & Tablet Filter Drawer Trigger + Sort Bar #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            {# Opens slide-in filter drawer on mobile/tablet (< lg) #}
+            <button class="btn btn-outline-dark-modern btn-sm rounded-pill px-3 d-lg-none"
+                    type="button" data-bs-toggle="offcanvas" data-bs-target="#filtersOffcanvas"
+                    aria-controls="filtersOffcanvas">
+                <i class="bi bi-sliders me-1"></i>Filters
+                {% if has_active_filters %}
+                    <span class="badge bg-dark rounded-pill ms-1">Active</span>
+                {% endif %}
+            </button>
+
+            {% if has_active_filters %}
+                <a href="{% url 'browse_jobs' %}" class="btn btn-link btn-sm text-danger text-decoration-none px-1">
+                    <i class="bi bi-x-circle me-1"></i>Clear All
+                </a>
+            {% endif %}
+        </div>
+
+        {# Sort selector #}
+        <form method="get" action="{% url 'browse_jobs' %}" class="d-flex align-items-center gap-2 ms-auto">
+            {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+            {% if location_query %}<input type="hidden" name="location" value="{{ location_query }}">{% endif %}
+            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+            {% if selected_job_type %}<input type="hidden" name="job_type" value="{{ selected_job_type }}">{% endif %}
+            {% if selected_work_mode %}<input type="hidden" name="work_mode" value="{{ selected_work_mode }}">{% endif %}
+            {% if selected_experience %}<input type="hidden" name="experience" value="{{ selected_experience }}">{% endif %}
+
+            <label for="sortSelect" class="small text-muted text-nowrap mb-0">Sort by:</label>
+            <select id="sortSelect" name="sort" class="form-select form-select-sm rounded-pill shadow-none"
+                    onchange="this.form.submit()">
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="pay_high" {% if sort_by == 'pay_high' %}selected{% endif %}>Highest Pay</option>
+                <option value="deadline" {% if sort_by == 'deadline' %}selected{% endif %}>Closing Soon</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        {# Left Sidebar on Desktop, Slide-in Offcanvas Drawer on Mobile & Tablet #}
+        <div class="col-lg-3">
+            <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filtersOffcanvas" aria-labelledby="filtersOffcanvasLabel">
+                <div class="offcanvas-header border-bottom">
+                    <h6 class="offcanvas-title fw-bold" id="filtersOffcanvasLabel">
+                        <i class="bi bi-sliders text-teal me-2"></i>Filter Openings
+                    </h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filtersOffcanvas" aria-label="Close"></button>
+                </div>
+
+                <div class="offcanvas-body p-3 p-lg-0">
+                    <div class="card border-0 shadow-sm rounded-4 p-3 p-lg-4 w-100 sticky-lg-top" style="top: 90px;">
+                        <div class="d-none d-lg-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-sliders text-teal me-2"></i>Filters</h6>
+                            {% if has_active_filters %}
+                                <a href="{% url 'browse_jobs' %}" class="small text-danger text-decoration-none">Reset</a>
+                            {% endif %}
+                        </div>
+
+                        <form method="get" action="{% url 'browse_jobs' %}">
+                            {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+                            {% if location_query %}<input type="hidden" name="location" value="{{ location_query }}">{% endif %}
+                            {% if sort_by %}<input type="hidden" name="sort" value="{{ sort_by }}">{% endif %}
+
+                            {# Category filter #}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-dark">Category</label>
+                                <select name="category" class="form-select form-select-sm shadow-none">
+                                    <option value="">All Categories</option>
+                                    {% for cat in categories %}
+                                        <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+                                            {{ cat.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            {# Job type filter #}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-dark">Job Type</label>
+                                <select name="job_type" class="form-select form-select-sm shadow-none">
+                                    <option value="">All Types</option>
+                                    {% for value, label in job_type_choices %}
+                                        <option value="{{ value }}" {% if selected_job_type == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            {# Work mode filter #}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-dark">Work Mode</label>
+                                <select name="work_mode" class="form-select form-select-sm shadow-none">
+                                    <option value="">All Modes</option>
+                                    {% for value, label in work_mode_choices %}
+                                        <option value="{{ value }}" {% if selected_work_mode == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            {# Experience filter #}
+                            <div class="mb-4">
+                                <label class="form-label small fw-semibold text-dark">Experience Level</label>
+                                <select name="experience" class="form-select form-select-sm shadow-none">
+                                    <option value="">Any Experience</option>
+                                    {% for value, label in experience_choices %}
+                                        <option value="{{ value }}" {% if selected_experience == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-dark-modern btn-sm py-2 rounded-pill fw-semibold">
+                                    Apply Filters
+                                </button>
+                                {% if has_active_filters %}
+                                    <a href="{% url 'browse_jobs' %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                                        Clear All
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Right Results Column #}
+        <div class="col-lg-9">
+            {% if jobs %}
+                <div class="row g-3">
+                    {% for job in jobs %}
+                        <div class="col-12 col-md-6">
+                            <div class="card hover-card bg-white p-3 p-md-4 h-100 d-flex flex-column">
+                                {# Header row: Company logo + title + applied status #}
+                                <div class="d-flex align-items-start gap-3 mb-3">
+                                    {% if job.recruiter.company_profile.logo %}
+                                        <img src="{{ job.recruiter.company_profile.logo.url }}" alt="Logo"
+                                             class="rounded-3 object-fit-cover border bg-white flex-shrink-0"
+                                             width="48" height="48">
+                                    {% else %}
+                                        <div class="icon-box flex-shrink-0" style="width: 48px; height: 48px; font-size: 1.25rem;">
+                                            <i class="bi bi-building"></i>
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="min-w-0 flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <h6 class="fw-bold mb-0">
+                                                <a href="{% url 'job_detail' job.pk %}" class="text-dark text-decoration-none stretched-link">
+                                                    {{ job.title }}
+                                                </a>
+                                            </h6>
+                                            {% if job.id in applied_job_ids %}
+                                                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 flex-shrink-0">
+                                                    Applied
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        <small class="text-muted d-block mt-1">
+                                            {{ job.recruiter.company_profile.company_name|default:job.recruiter.username }}
+                                        </small>
+                                    </div>
+                                </div>
+
+                                {# Badges row #}
+                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                    <span class="badge badge-teal rounded-pill px-2 py-1 fw-medium">
+                                        {{ job.get_job_type_display }}
+                                    </span>
+                                    <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-medium">
+                                        <i class="bi bi-laptop me-1"></i>{{ job.get_work_mode_display }}
+                                    </span>
+                                    <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-medium">
+                                        {{ job.get_experience_required_display }}
+                                    </span>
+                                    {% if job.has_ppo %}
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 fw-medium">
+                                            PPO
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                {# Key details #}
+                                <div class="small text-secondary d-flex flex-column gap-1 mb-3">
+                                    <div>
+                                        <i class="bi bi-geo-alt text-teal me-2"></i>{{ job.location|default:"Remote" }}
+                                    </div>
+                                    <div>
+                                        <i class="bi bi-currency-rupee text-teal me-2"></i>
+                                        {% if job.pay_period == 'unpaid' %}
+                                            Unpaid
+                                        {% elif job.min_pay and job.max_pay %}
+                                            {{ job.min_pay }} - {{ job.max_pay }} ({{ job.get_pay_period_display }})
+                                        {% elif job.min_pay %}
+                                            {{ job.min_pay }} ({{ job.get_pay_period_display }})
+                                        {% else %}
+                                            Not Disclosed
+                                        {% endif %}
+                                    </div>
+                                    {% if job.duration_months %}
+                                        <div>
+                                            <i class="bi bi-clock text-teal me-2"></i>{{ job.duration_months }} Month{{ job.duration_months|pluralize }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                {# Required skills preview (up to 4) #}
+                                {% if job.skills_required.all %}
+                                    <div class="d-flex flex-wrap gap-1 mb-3">
+                                        {% for skill in job.skills_required.all|slice:":4" %}
+                                            <span class="badge bg-light text-dark border rounded-pill fw-normal px-2 py-1">
+                                                {{ skill.name }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                {# Footer row #}
+                                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center gap-2">
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>{{ job.created_at|timesince }} ago
+                                    </small>
+                                    <span class="small fw-semibold text-teal">
+                                        View & Apply <i class="bi bi-arrow-right ms-1"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Pagination #}
+                {% if page_obj.has_other_pages %}
+                    <div class="card border-0 shadow-sm rounded-4 px-3 px-md-4 py-3 mt-4 d-flex flex-wrap flex-row justify-content-center justify-content-sm-between align-items-center gap-2">
+                        <small class="text-muted">
+                            Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_results }} roles
+                        </small>
+                        <nav aria-label="Browse jobs pagination">
+                            <ul class="pagination pagination-sm mb-0">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link text-dark"
+                                           href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                            Previous
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                                {% endif %}
+
+                                <li class="page-item disabled">
+                                    <span class="page-link text-dark fw-semibold">
+                                        {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link text-dark"
+                                           href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                            Next
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                {% endif %}
+            {% else %}
+                {# Empty state #}
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center">
+                    <div class="icon-box mx-auto mb-3">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h5 class="fw-bold mb-1">No Matching Openings Found</h5>
+                    <p class="text-muted small mb-4">
+                        Try adjusting your search keywords, location, or filters to see more roles.
+                    </p>
+                    <div>
+                        <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern rounded-pill px-4">
+                            Reset All Filters
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

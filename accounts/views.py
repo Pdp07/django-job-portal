@@ -2,7 +2,7 @@ from django.shortcuts import redirect, render, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.db.models import Count
-from jobs.models import Category, Job
+from jobs.models import Category, Job, Application
 from .forms import (
     CandidateProfileForm,
     CompanyProfileForm,
@@ -146,32 +146,32 @@ def recruiter_dashboard_view(request):
     }
     return render(request, 'accounts/recruiter_dashboard.html', context)
 
-# Display job seeker workspace with application summary and latest active openings
+# Display job seeker workspace with real application tracker and latest openings
 @login_required
 def seeker_dashboard_view(request):
-    # Restrict access to job seekers only
-    if request.user.role != 0:
+    if request.user.role != CustomUser.Role.SEEKER:
         messages.warning(request, 'This dashboard is only accessible to job seekers.')
         return get_role_redirect(request.user)
 
-    # Fetch or safely create the candidate's profile
     candidate_profile, _ = CandidateProfile.objects.get_or_create(user=request.user)
 
-    # Latest active jobs for quick browsing from the dashboard
+    applications_qs = Application.objects.filter(
+        applicant=request.user
+    ).select_related(
+        'job', 'job__recruiter', 'job__recruiter__company_profile'
+    ).order_by('-applied_at')
+
     recommended_jobs = Job.objects.filter(is_active=True).select_related(
         'recruiter', 'recruiter__company_profile'
     ).order_by('-created_at')[:6]
 
-    # Placeholder until the Apply / Application feature is connected
-    applications = []
-
     context = {
         'candidate_profile': candidate_profile,
-        'applications': applications,
-        'total_applied': 0,
-        'shortlisted_count': 0,
-        'interview_count': 0,
-        'hired_count': 0,
+        'applications': applications_qs[:10],
+        'total_applied': applications_qs.count(),
+        'shortlisted_count': applications_qs.filter(status='shortlisted').count(),
+        'interview_count': applications_qs.filter(status='interview').count(),
+        'hired_count': applications_qs.filter(status='hired').count(),
         'recommended_jobs': recommended_jobs,
     }
     return render(request, 'accounts/seeker_dashboard.html', context)

@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Candidate - {{ application.applicant.get_full_name|default:application.applicant.username }}{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Top navigation bar #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
+        <a href="{% url 'recruiter_applicants' %}?job={{ application.job.pk }}"
+           class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+            <i class="bi bi-arrow-left me-1"></i>Back to Applicants
+        </a>
+        <span class="small text-muted">
+            Applied for <strong class="text-dark">{{ application.job.title }}</strong> &middot; {{ application.applied_at|date:"d M Y" }}
+        </span>
+    </div>
+
+    <div class="row g-4">
+        {# Left column: Candidate full profile, experience, education, and resume preview #}
+        <div class="col-lg-8">
+            {# Candidate header card #}
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="auth-panel text-white p-3 p-sm-4 d-flex flex-row align-items-center gap-3 gap-md-4">
+                    {% if candidate_profile and candidate_profile.profile_pic %}
+                        <img src="{{ candidate_profile.profile_pic.url }}" alt="Candidate Photo"
+                             class="avatar-banner rounded-circle object-fit-cover border border-2 border-white flex-shrink-0">
+                    {% else %}
+                        <div class="avatar-banner rounded-circle bg-white bg-opacity-10 border border-white border-opacity-25 d-flex align-items-center justify-content-center flex-shrink-0">
+                            <i class="bi bi-person fs-2 text-white"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h4 class="fw-bold mb-0">{{ application.applicant.get_full_name|default:application.applicant.username }}</h4>
+                            {% if candidate_profile %}
+                                <span class="badge accent-badge rounded-pill px-3 py-1 fw-medium">
+                                    {% if candidate_profile.is_fresher %}Fresher{% else %}Experienced{% endif %}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="small text-white-50 d-flex flex-wrap gap-3">
+                            <span><i class="bi bi-envelope me-1"></i>{{ application.applicant.email }}</span>
+                            {% if candidate_profile and candidate_profile.phone %}
+                                <span><i class="bi bi-telephone me-1"></i>{{ candidate_profile.phone }}</span>
+                            {% endif %}
+                            {% if candidate_profile and candidate_profile.location %}
+                                <span><i class="bi bi-geo-alt me-1"></i>{{ candidate_profile.location }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-3 p-sm-4">
+                    {# Cover note submitted with this application #}
+                    {% if application.cover_note %}
+                        <div class="bg-light border rounded-3 p-3 mb-4">
+                            <div class="small fw-bold text-teal text-uppercase mb-1">Candidate's Cover Note</div>
+                            <p class="small text-dark mb-0">{{ application.cover_note|linebreaksbr }}</p>
+                        </div>
+                    {% endif %}
+
+                    {# Candidate bio #}
+                    {% if candidate_profile and candidate_profile.bio %}
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-2">About Candidate</h6>
+                            <p class="small text-secondary mb-0">{{ candidate_profile.bio }}</p>
+                        </div>
+                    {% endif %}
+
+                    {# Skills #}
+                    {% if candidate_profile and candidate_profile.skills.all %}
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-2">Skills</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for skill in candidate_profile.skills.all %}
+                                    <span class="badge badge-teal rounded-pill px-3 py-2 fw-medium">{{ skill.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {# Social links #}
+                    {% if candidate_profile %}
+                        {% if candidate_profile.github_url or candidate_profile.linkedin_url or candidate_profile.portfolio_url %}
+                            <div class="d-flex flex-wrap gap-2 mb-4">
+                                {% if candidate_profile.github_url %}
+                                    <a href="{{ candidate_profile.github_url }}" target="_blank" class="btn btn-light btn-sm border rounded-pill px-3">
+                                        <i class="bi bi-github me-1"></i>GitHub
+                                    </a>
+                                {% endif %}
+                                {% if candidate_profile.linkedin_url %}
+                                    <a href="{{ candidate_profile.linkedin_url }}" target="_blank" class="btn btn-light btn-sm border rounded-pill px-3">
+                                        <i class="bi bi-linkedin me-1"></i>LinkedIn
+                                    </a>
+                                {% endif %}
+                                {% if candidate_profile.portfolio_url %}
+                                    <a href="{{ candidate_profile.portfolio_url }}" target="_blank" class="btn btn-light btn-sm border rounded-pill px-3">
+                                        <i class="bi bi-globe me-1"></i>Portfolio
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {# Experience history #}
+                        {% if candidate_profile.experiences.all %}
+                            <div class="border-top pt-4 mb-4">
+                                <h6 class="fw-bold mb-3">Experience</h6>
+                                {% for exp in candidate_profile.experiences.all %}
+                                    <div class="border rounded-3 p-3 mb-2">
+                                        <div class="fw-bold small text-dark">{{ exp.role_title }}</div>
+                                        <div class="small text-secondary">
+                                            {{ exp.company_name }} &middot; {{ exp.get_work_type_display }}
+                                        </div>
+                                        <div class="small text-muted">
+                                            {{ exp.start_date|date:"M Y" }} -
+                                            {% if exp.is_current %}Present{% elif exp.end_date %}{{ exp.end_date|date:"M Y" }}{% else %}N/A{% endif %}
+                                        </div>
+                                        {% if exp.description %}
+                                            <p class="small text-muted mb-0 mt-2">{{ exp.description }}</p>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {# Education history #}
+                        {% if candidate_profile.educations.all %}
+                            <div class="border-top pt-4">
+                                <h6 class="fw-bold mb-3">Education</h6>
+                                {% for edu in candidate_profile.educations.all %}
+                                    <div class="border rounded-3 p-3 mb-2">
+                                        <div class="fw-bold small text-dark">{{ edu.degree }}</div>
+                                        <div class="small text-secondary">{{ edu.institution }}</div>
+                                        <div class="small text-muted">
+                                            {{ edu.start_year }} - {{ edu.end_year|default:"Present" }}
+                                            {% if edu.grade_or_cgpa %}&middot; {{ edu.grade_or_cgpa }}{% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Resume preview card #}
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom p-3 p-sm-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h6 class="fw-bold mb-0">
+                        <i class="bi bi-file-earmark-pdf text-teal me-2"></i>Submitted Resume
+                    </h6>
+                    {% if application.resume %}
+                        <a href="{{ application.resume.url }}" target="_blank" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Open / Download
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="card-body p-3 p-sm-4">
+                    {% if application.resume %}
+                        {% if is_pdf_resume %}
+                            {# Inline PDF preview on tablet/desktop; button fallback on mobile #}
+                            <div class="d-none d-md-block">
+                                <iframe src="{{ application.resume.url }}"
+                                        title="Candidate Resume PDF"
+                                        class="w-100 rounded-3 border"
+                                        style="height: 620px;"></iframe>
+                            </div>
+                            <div class="d-md-none text-center py-3">
+                                <p class="text-muted small mb-3">Tap below to view or download the candidate's PDF resume.</p>
+                                <a href="{{ application.resume.url }}" target="_blank" class="btn btn-dark-modern btn-sm rounded-pill px-4">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i>View PDF Resume
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-3">
+                                <p class="text-muted small mb-3">DOC / DOCX resumes open via download.</p>
+                                <a href="{{ application.resume.url }}" target="_blank" class="btn btn-dark-modern btn-sm rounded-pill px-4">
+                                    <i class="bi bi-download me-1"></i>Download Resume
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted small mb-0">No resume file attached.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Right column: Individual status update and email notification panel #}
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 sticky-lg-top" style="top: 90px;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Update Status</h5>
+                    <span class="badge badge-teal rounded-pill px-3 py-1">
+                        {{ application.get_status_display }}
+                    </span>
+                </div>
+
+                <p class="text-muted small mb-3">
+                    Change hiring stage, add interview details or feedback, and automatically notify the candidate.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small" for="statusSelect">Hiring Stage</label>
+                        <select id="statusSelect" name="status" class="form-select shadow-none">
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small" for="recruiterNote">
+                            Interview Details / Message to Candidate
+                        </label>
+                        <textarea id="recruiterNote" name="recruiter_note" rows="4"
+                                  class="form-control shadow-none"
+                                  placeholder="e.g. Interview scheduled for 24 Dec at 11:00 AM via Google Meet: https://meet.google.com/...">{{ application.recruiter_note }}</textarea>
+                        <div class="form-text small">Included in the email if notification is enabled below.</div>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" name="send_email" id="sendEmailSwitch" checked>
+                        <label class="form-check-label small fw-semibold" for="sendEmailSwitch">
+                            Send automatic email to candidate
+                        </label>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-dark-modern rounded-pill py-2 fw-semibold">
+                            <i class="bi bi-check2-circle me-1"></i>Save & Update
+                        </button>
+                    </div>
+                </form>
+
+                <hr class="my-3">
+                <div class="small text-muted">
+                    Last updated: {{ application.updated_at|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Candidate Review
+    </div>
+</footer>
+{% endblock %}
