@@ -192,7 +192,7 @@
                     {% for job in jobs %}
                         <div class="col-12 col-md-6">
                             <div class="card hover-card bg-white p-3 p-md-4 h-100 d-flex flex-column">
-                                {# Header row: Company logo + title + applied status #}
+                                {# Header row: Company logo, title, applied status, and bookmark toggle #}
                                 <div class="d-flex align-items-start gap-3 mb-3">
                                     {% if job.recruiter.company_profile.logo %}
                                         <img src="{{ job.recruiter.company_profile.logo.url }}" alt="Logo"
@@ -211,11 +211,31 @@
                                                     {{ job.title }}
                                                 </a>
                                             </h6>
-                                            {% if job.id in applied_job_ids %}
-                                                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 flex-shrink-0">
-                                                    Applied
-                                                </span>
-                                            {% endif %}
+
+                                            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                                {% if job.id in applied_job_ids %}
+                                                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">
+                                                        Applied
+                                                    </span>
+                                                {% endif %}
+
+                                                {# Place bookmark form above stretched-link using position-relative z-2 #}
+                                                {% if not request.user.is_authenticated or request.user.role == 0 %}
+                                                    {% if job.is_active or job.pk in saved_job_ids %}
+                                                        <form method="post" action="{% url 'toggle_save_job' job.pk %}"
+                                                              class="save-job-form m-0 position-relative z-2">
+                                                            {% csrf_token %}
+                                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                            <button type="submit"
+                                                                    class="btn {% if job.pk in saved_job_ids %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %} btn-sm rounded-pill px-2 py-1"
+                                                                    title="{% if job.pk in saved_job_ids %}Remove from saved jobs{% else %}Save job{% endif %}"
+                                                                    aria-pressed="{% if job.pk in saved_job_ids %}true{% else %}false{% endif %}">
+                                                                <i class="bi {% if job.pk in saved_job_ids %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                {% endif %}
+                                            </div>
                                         </div>
                                         <small class="text-muted d-block mt-1">
                                             {{ job.recruiter.company_profile.company_name|default:job.recruiter.username }}

@@ -164,7 +164,7 @@
             {% endif %}
         </div>
 
-        {# Right Column: Apply with Resume Panel #}
+        {# Right Column: Apply with Resume & Bookmark Panel #}
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 sticky-lg-top" style="top: 90px;">
                 <h5 class="fw-bold mb-1">Apply for this Role</h5>
@@ -204,7 +204,8 @@
 
                 {% elif existing_application %}
                     {% if existing_application.recruiter_note %}
-                        <div class="border-top pt-2 mt-2 small text-dark">
+                        <div class="bg-light border-start border-3 rounded-end p-2 mt-2 mb-3 small text-dark text-break"
+                             style="border-color: #0d9488 !important;">
                             <strong class="text-teal d-block">Message from Recruiter:</strong>
                             {{ existing_application.recruiter_note|linebreaksbr }}
                         </div>
@@ -226,9 +227,14 @@
                             </a>
                         {% endif %}
                     </div>
-                    <a href="{% url 'seeker_dashboard' %}" class="btn btn-dark-modern btn-sm py-2 rounded-pill w-100 fw-semibold">
-                        Track on Dashboard
-                    </a>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'my_applications' %}" class="btn btn-dark-modern btn-sm py-2 rounded-pill w-100 fw-semibold">
+                            <i class="bi bi-send-check me-1"></i>My Applications
+                        </a>
+                        <a href="{% url 'seeker_dashboard' %}" class="btn btn-outline-dark-modern btn-sm py-2 rounded-pill w-100">
+                            Track on Dashboard
+                        </a>
+                    </div>
 
                 {% elif not can_apply %}
                     <div class="alert alert-secondary border-0 small mb-0 mt-2">
@@ -291,6 +297,24 @@
                             </button>
                         </div>
                     </form>
+                {% endif %}
+
+                {# Save/Bookmark button for guests and job seekers #}
+                {% if not is_owner %}
+                    {% if not user.is_authenticated or user.role == 0 %}
+                        {% if job.is_active or is_saved %}
+                            <form method="post" action="{% url 'toggle_save_job' job.pk %}" class="save-job-form mt-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit"
+                                        class="btn {% if is_saved %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %} rounded-pill w-100 py-2 fw-semibold"
+                                        aria-pressed="{% if is_saved %}true{% else %}false{% endif %}">
+                                    <i class="bi {% if is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>
+                                    <span class="save-label">{% if is_saved %}Saved{% else %}Save Job{% endif %}</span>
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
                 {% endif %}
             </div>
         </div>

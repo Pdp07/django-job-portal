@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% block title %}Saved Jobs - JobPortal{% endblock %}
+
+{% block content %}
+<div class="container py-3 py-md-5">
+
+    {# Header row #}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 mb-md-4">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h3 class="fw-bold mb-0">Saved Jobs</h3>
+                <span class="badge badge-teal rounded-pill px-3 py-1 fw-semibold" id="savedJobsCount">{{ total_saved }}</span>
+            </div>
+            <p class="text-muted small mb-0 mt-1">
+                Bookmarked openings you want to review or apply for later.
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'my_applications' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                <i class="bi bi-send-check me-1"></i>My Applications
+            </a>
+            <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                <i class="bi bi-search me-1"></i>Browse Jobs
+            </a>
+        </div>
+    </div>
+
+    {# Search bar #}
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <form method="get" action="{% url 'saved_jobs' %}" class="row g-2 align-items-center">
+            <div class="col-12 col-sm-8 col-md-9 col-lg-10">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white text-muted border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ search_query }}"
+                           class="form-control border-start-0 shadow-none"
+                           placeholder="Search saved jobs by title, company, or city...">
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-4 col-md-3 col-lg-2 d-flex gap-1">
+                <button type="submit" class="btn btn-dark-modern btn-sm rounded-3 flex-grow-1 fw-medium">
+                    Search
+                </button>
+                {% if search_query %}
+                    <a href="{% url 'saved_jobs' %}"
+                       class="btn btn-outline-secondary btn-sm rounded-3" title="Clear search">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {# Saved jobs card grid #}
+    {% if saved_jobs %}
+        <div class="row g-3 g-md-4" id="savedJobsGrid"
+             data-has-other-pages="{% if page_obj.has_other_pages %}true{% else %}false{% endif %}">
+            {% for job in saved_jobs %}
+                <div class="col-12 col-md-6 col-lg-4 saved-job-card">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 d-flex flex-column {% if not job.is_active %}opacity-75{% endif %}">
+                        <div class="card-body p-3 p-sm-4 d-flex flex-column">
+                            {# Top row: Company logo/icon and Unsave button #}
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
+                                    {% if job.recruiter.company_profile.logo %}
+                                        <img src="{{ job.recruiter.company_profile.logo.url }}" alt="Company Logo"
+                                             class="rounded-3 object-fit-cover border flex-shrink-0" width="42" height="42">
+                                    {% else %}
+                                        <div class="rounded-3 bg-light border d-flex align-items-center justify-content-center flex-shrink-0 text-teal"
+                                             style="width: 42px; height: 42px;">
+                                            <i class="bi bi-building fs-5"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold text-dark small text-truncate">
+                                            {{ job.recruiter.company_profile.company_name|default:job.recruiter.username }}
+                                        </div>
+                                        <small class="text-muted">Posted {{ job.created_at|date:"d M Y" }}</small>
+                                    </div>
+                                </div>
+
+                                <form method="post" action="{% url 'toggle_save_job' job.pk %}"
+                                      class="unsave-job-form m-0 flex-shrink-0">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm rounded-pill px-2 py-1"
+                                            title="Remove from saved jobs"
+                                            aria-label="Remove from saved jobs">
+                                        <i class="bi bi-bookmark-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            {# Job title and metadata #}
+                            <h6 class="fw-bold mb-2">
+                                <a href="{% url 'job_detail' job.pk %}" class="text-dark text-decoration-none">
+                                    {{ job.title }}
+                                </a>
+                            </h6>
+
+                            <div class="small text-muted mb-3">
+                                <i class="bi bi-geo-alt text-teal me-1"></i>{{ job.location|default:"Remote" }}
+                                &middot; {{ job.openings }} opening{{ job.openings|pluralize }}
+                                {% if job.deadline %}
+                                    <div class="mt-1">
+                                        <i class="bi bi-calendar-event me-1"></i>Due {{ job.deadline|date:"d M Y" }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            {# Job badges #}
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                <span class="badge badge-teal rounded-pill px-2 py-1 fw-medium">{{ job.get_job_type_display }}</span>
+                                <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-medium">{{ job.get_work_mode_display }}</span>
+                                <span class="badge bg-light text-secondary border rounded-pill px-2 py-1 fw-medium">{{ job.get_experience_required_display }}</span>
+                                {% if not job.is_active %}
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1">Closed</span>
+                                {% elif job.pk in applied_job_ids %}
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">
+                                        <i class="bi bi-check-circle me-1"></i>Applied
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            {# Footer CTA anchored to bottom #}
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-2">
+                                <a href="{% url 'job_detail' job.pk %}"
+                                   class="btn {% if job.is_active and job.pk not in applied_job_ids %}btn-dark-modern{% else %}btn-outline-dark-modern{% endif %} btn-sm rounded-pill px-3 flex-grow-1 text-center">
+                                    {% if job.pk in applied_job_ids %}
+                                        View Application
+                                    {% elif job.is_active %}
+                                        View & Apply
+                                    {% else %}
+                                        View Details
+                                    {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {# Pagination footer #}
+        {% if page_obj.has_other_pages %}
+            <div class="card border-0 shadow-sm rounded-4 mt-4 px-3 px-md-4 py-3 d-flex flex-wrap justify-content-center justify-content-sm-between align-items-center gap-2">
+                <small class="text-muted">
+                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_results }} saved job{{ total_results|pluralize }}
+                </small>
+                <nav aria-label="Saved jobs pagination">
+                    <ul class="pagination pagination-sm mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link text-dark"
+                                   href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                    Previous
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        <li class="page-item disabled">
+                            <span class="page-link text-dark fw-semibold">
+                                {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link text-dark"
+                                   href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                    Next
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {# Empty state (shown initially if empty, or revealed when the last card is removed) #}
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 text-center {% if saved_jobs %}d-none{% endif %}" id="emptySavedState">
+        <div class="icon-box mx-auto mb-3">
+            <i class="bi bi-bookmark"></i>
+        </div>
+        <h5 class="fw-bold mb-1">No Saved Jobs Yet</h5>
+        <p class="text-muted small mb-4">
+            {% if search_query %}
+                No bookmarked jobs match your search. Try resetting it.
+            {% else %}
+                Tap the bookmark icon on any job listing to save it here for later.
+            {% endif %}
+        </p>
+        {% if search_query %}
+            <div>
+                <a href="{% url 'saved_jobs' %}" class="btn btn-outline-dark-modern rounded-pill px-4">
+                    Reset Search
+                </a>
+            </div>
+        {% else %}
+            <div>
+                <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern rounded-pill px-4">
+                    <i class="bi bi-search me-1"></i>Browse Jobs
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{# Remove saved job cards asynchronously via fetch #}
+<script>
+    (function () {
+        const grid = document.getElementById('savedJobsGrid');
+        const emptyState = document.getElementById('emptySavedState');
+        const countBadge = document.getElementById('savedJobsCount');
+        const hasOtherPages = grid && grid.dataset.hasOtherPages === 'true';
+
+        document.addEventListener('submit', async function (event) {
+            const form = event.target.closest('.unsave-job-form');
+            if (!form) return;
+            event.preventDefault();
+
+            const btn = form.querySelector('button[type="submit"]');
+            const tokenInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+            const cardCol = form.closest('.saved-job-card');
+            if (!btn || !tokenInput || !cardCol) return;
+
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': tokenInput.value,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
+                let data = {};
+                try {
+                    data = await response.json();
+                } catch (_) {
+                    data = {};
+                }
+
+                if (!response.ok) {
+                    if (data.error) alert(data.error);
+                    btn.disabled = false;
+                    return;
+                }
+
+                cardCol.remove();
+
+                if (countBadge && typeof data.saved_count === 'number') {
+                    countBadge.textContent = data.saved_count;
+                }
+
+                if (document.querySelectorAll('.saved-job-card').length === 0) {
+                    if (hasOtherPages) {
+                        window.location.reload();
+                    } else {
+                        if (grid) grid.classList.add('d-none');
+                        if (emptyState) emptyState.classList.remove('d-none');
+                    }
+                }
+            } catch (err) {
+                btn.disabled = false;
+            }
+        });
+    })();
+</script>
+{% endblock %}
+
+{% block footer %}
+<footer class="border-top bg-white py-3 mt-auto">
+    <div class="container text-center text-muted small">
+        &copy; 2026 JobPortal &middot; Candidate Workspace
+    </div>
+</footer>
+{% endblock %}

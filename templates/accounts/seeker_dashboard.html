@@ -112,9 +112,14 @@
                 <h5 class="fw-bold mb-0">My Applications</h5>
                 <small class="text-muted">Live status of jobs and internships you have applied to</small>
             </div>
-            <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
-                <i class="bi bi-search me-1"></i>Find More Roles
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'my_applications' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                    <i class="bi bi-search me-1"></i>Find More Roles
+                </a>
+            </div>
         </div>
 
         {% if applications %}

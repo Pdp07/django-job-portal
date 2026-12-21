@@ -15,6 +15,7 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.http import JsonResponse
 
 # Restrict access to recruiters only
 def is_recruiter(user):
@@ -241,6 +242,13 @@ def browse_jobs_view(request):
         selected_job_type, selected_work_mode, selected_experience,
     ])
 
+    # Track which jobs the logged-in seeker has already bookmarked
+    saved_job_ids = set()
+    if request.user.is_authenticated and not is_recruiter(request.user):
+        profile = CandidateProfile.objects.filter(user=request.user).first()
+        if profile:
+            saved_job_ids = set(profile.saved_jobs.values_list('pk', flat=True))
+
     context = {
         'jobs': page_obj,
         'page_obj': page_obj,
@@ -259,6 +267,7 @@ def browse_jobs_view(request):
         'query_string': query_params.urlencode(),
         'has_active_filters': has_active_filters,
         'applied_job_ids': applied_job_ids,
+        'saved_job_ids': saved_job_ids,
     }
     return render(request, 'jobs/browse_jobs.html', context)
 
@@ -347,6 +356,13 @@ def job_detail_view(request, pk):
         similar_jobs = similar_jobs.filter(category=job.category)
     similar_jobs = similar_jobs.order_by('-created_at')[:3]
 
+    # Check whether the logged-in seeker has bookmarked this job
+    is_saved = False
+    if request.user.is_authenticated and not is_recruiter(request.user):
+        profile = CandidateProfile.objects.filter(user=request.user).first()
+        if profile:
+            is_saved = profile.saved_jobs.filter(pk=job.pk).exists()
+
     context = {
         'job': job,
         'is_seeker': is_seeker,
@@ -359,6 +375,7 @@ def job_detail_view(request, pk):
         'apply_form': apply_form,
         'applicant_count': job.applications.count(),
         'similar_jobs': similar_jobs,
+        'is_saved': is_saved,
     }
     return render(request, 'jobs/job_detail.html', context)
 
@@ -608,3 +625,161 @@ def application_detail_view(request, pk):
         'is_pdf_resume': is_pdf_resume,
     }
     return render(request, 'jobs/application_detail.html', context)
+
+# Seeker My Applications page with status counts, filters, recruiter notes, and pagination
+@login_required
+def my_applications_view(request):
+    if is_recruiter(request.user):
+        messages.warning(request, 'Recruiters can track candidates from the Applicants page.')
+        return redirect('recruiter_applicants')
+
+    base_qs = Application.objects.filter(applicant=request.user)
+
+    selected_status = request.GET.get('status', 'all').strip()
+    search_query = request.GET.get('q', '').strip()
+
+    status_counts = {
+        'all': base_qs.count(),
+        'pending': base_qs.filter(status='pending').count(),
+        'shortlisted': base_qs.filter(status='shortlisted').count(),
+        'interview': base_qs.filter(status='interview').count(),
+        'hired': base_qs.filter(status='hired').count(),
+        'rejected': base_qs.filter(status='rejected').count(),
+    }
+
+    apps_qs = base_qs.select_related(
+        'job', 'job__recruiter', 'job__recruiter__company_profile'
+    ).order_by('-applied_at')
+
+    valid_statuses = {choice[0] for choice in Application.STATUS_CHOICES}
+    if selected_status in valid_statuses:
+        apps_qs = apps_qs.filter(status=selected_status)
+    else:
+        selected_status = 'all'
+
+    if search_query:
+        apps_qs = apps_qs.filter(
+            Q(job__title__icontains=search_query) |
+            Q(job__location__icontains=search_query) |
+            Q(job__recruiter__company_profile__company_name__icontains=search_query) |
+            Q(job__recruiter__username__icontains=search_query)
+        ).distinct()
+
+    paginator = Paginator(apps_qs, 10)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+
+    context = {
+        'applications': page_obj,
+        'page_obj': page_obj,
+        'total_results': paginator.count,
+        'status_counts': status_counts,
+        'selected_status': selected_status,
+        'search_query': search_query,
+        'query_string': query_params.urlencode(),
+    }
+    return render(request, 'jobs/my_applications.html', context)
+
+
+# Toggle bookmark state using CandidateProfile.saved_jobs (supports AJAX and normal POST)
+@login_required
+def toggle_save_job_view(request, pk):
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+    if request.method != 'POST':
+        if is_ajax:
+            return JsonResponse({'error': 'POST request required.'}, status=405)
+        return redirect('job_detail', pk=pk)
+
+    if is_recruiter(request.user):
+        if is_ajax:
+            return JsonResponse({'error': 'Only job seekers can save jobs.'}, status=403)
+        messages.warning(request, 'Only job seekers can bookmark jobs.')
+        return redirect('recruiter_dashboard')
+
+    job = get_object_or_404(Job, pk=pk)
+    profile, _ = CandidateProfile.objects.get_or_create(user=request.user)
+
+    if profile.saved_jobs.filter(pk=job.pk).exists():
+        profile.saved_jobs.remove(job)
+        is_saved = False
+        msg_text = 'Job removed from your saved list.'
+    else:
+        # Prevent bookmarking closed jobs while still allowing users to unsave them
+        if not job.is_active:
+            if is_ajax:
+                return JsonResponse({'error': 'Closed jobs cannot be saved.'}, status=400)
+            messages.warning(request, 'This job is closed and cannot be saved.')
+            return redirect('job_detail', pk=job.pk)
+
+        profile.saved_jobs.add(job)
+        is_saved = True
+        msg_text = 'Job saved successfully.'
+
+    saved_count = profile.saved_jobs.count()
+
+    if is_ajax:
+        return JsonResponse({
+            'saved': is_saved,
+            'saved_count': saved_count,
+            'message': msg_text,
+        })
+
+    messages.success(request, msg_text)
+    next_url = request.POST.get('next', '')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect(next_url)
+    return redirect('job_detail', pk=job.pk)
+
+
+# Seeker Saved Jobs page using CandidateProfile.saved_jobs with search and pagination
+@login_required
+def saved_jobs_view(request):
+    if is_recruiter(request.user):
+        messages.warning(request, 'Only job seekers have a saved jobs list.')
+        return redirect('recruiter_dashboard')
+
+    profile, _ = CandidateProfile.objects.get_or_create(user=request.user)
+    search_query = request.GET.get('q', '').strip()
+
+    saved_qs = profile.saved_jobs.select_related(
+        'recruiter', 'recruiter__company_profile', 'category'
+    ).prefetch_related('skills_required').order_by('-created_at')
+
+    total_saved = saved_qs.count()
+
+    if search_query:
+        saved_qs = saved_qs.filter(
+            Q(title__icontains=search_query) |
+            Q(location__icontains=search_query) |
+            Q(recruiter__company_profile__company_name__icontains=search_query) |
+            Q(recruiter__username__icontains=search_query)
+        ).distinct()
+
+    paginator = Paginator(saved_qs, 12)
+    page_obj = paginator.get_page(request.GET.get('page'))
+
+    # Flag saved jobs the seeker has already applied to
+    page_job_ids = [job.pk for job in page_obj]
+    applied_job_ids = set(
+        Application.objects.filter(
+            applicant=request.user,
+            job_id__in=page_job_ids,
+        ).values_list('job_id', flat=True)
+    )
+
+    query_params = request.GET.copy()
+    query_params.pop('page', None)
+
+    context = {
+        'saved_jobs': page_obj,
+        'page_obj': page_obj,
+        'total_saved': total_saved,
+        'total_results': paginator.count,
+        'applied_job_ids': applied_job_ids,
+        'search_query': search_query,
+        'query_string': query_params.urlencode(),
+    }
+    return render(request, 'jobs/saved_jobs.html', context)

@@ -4,7 +4,10 @@ from . import views
 urlpatterns = [
     # Public & Job Seeker routes
     path('', views.browse_jobs_view, name='browse_jobs'),
+    path('my-applications/', views.my_applications_view, name='my_applications'),
+    path('saved/', views.saved_jobs_view, name='saved_jobs'),
     path('<int:pk>/', views.job_detail_view, name='job_detail'),
+    path('<int:pk>/save/', views.toggle_save_job_view, name='toggle_save_job'),
     # Recruiter job management routes
     path('my-jobs/', views.my_jobs_view, name='my_jobs'),
     path('post/', views.post_job_view, name='post_job'),
