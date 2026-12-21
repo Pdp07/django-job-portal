@@ -1,6 +1,7 @@
 from django.shortcuts import redirect, render, get_object_or_404
+from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash, get_user_model
 from django.db.models import Count
 from jobs.models import Category, Job, Application
 from .forms import (
@@ -15,6 +16,13 @@ from .forms import (
 )
 from .models import CandidateProfile, CompanyProfile, CustomUser, Education, Experience
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+import hmac
+import secrets
+import threading
+import time
 
 # Redirect users to their role-specific landing page
 def get_role_redirect(user):
@@ -315,3 +323,172 @@ def recruiter_profile_view(request):
         'active_tab': active_tab,
     }
     return render(request, 'accounts/recruiter_profile.html', context)
+
+# Simple 3-step forgot password flow using a 6-digit email OTP stored in session
+def forgot_password_view(request):
+    User = get_user_model()
+    session_key = 'reset_otp_data'
+
+    # Allow user to go back and enter a different email address
+    if request.GET.get('change_email') == '1':
+        request.session.pop(session_key, None)
+        return redirect('forgot_password')
+
+    data = request.session.get(session_key)
+
+    # Clear expired OTP data automatically (10-minute validity)
+    if data and time.time() > data.get('expires_at', 0):
+        request.session.pop(session_key, None)
+        data = None
+        if request.method == 'POST':
+            messages.warning(request, 'OTP expired. Please enter your email again.')
+            return redirect('forgot_password')
+
+    # Determine current step from session state
+    if data and data.get('verified'):
+        step = 'new_password'
+    elif data:
+        step = 'otp'
+    else:
+        step = 'email'
+
+    error = ''
+    entered_email = ''
+
+    if request.method == 'POST':
+        action = request.POST.get('action', '')
+
+        # Step 1: Check email and send a 6-digit OTP
+        if action == 'send_otp':
+            entered_email = request.POST.get('email', '').strip()
+            if not entered_email:
+                error = 'Please enter your email address.'
+                step = 'email'
+            else:
+                user = User.objects.filter(email__iexact=entered_email, is_active=True).first()
+                if not user:
+                    error = 'This email is not registered.'
+                    step = 'email'
+                else:
+                    otp = str(secrets.randbelow(900000) + 100000)
+                    request.session[session_key] = {
+                        'email': user.email,
+                        'otp': otp,
+                        'expires_at': time.time() + 600,
+                        'verified': False,
+                        'attempts': 0,
+                    }
+
+                    subject = 'Your JobPortal Password Reset OTP'
+                    body = (
+                        f'Hi {user.get_full_name() or user.username},\n\n'
+                        f'Your OTP to reset your JobPortal password is: {otp}\n\n'
+                        'This OTP will expire in 10 minutes. '
+                        'If you did not request this, please ignore this email.'
+                    )
+                    # Send in a background thread so the page responds immediately
+                    threading.Thread(
+                        target=send_mail,
+                        args=(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email]),
+                        daemon=True,
+                    ).start()
+
+                    messages.success(request, f'A 6-digit OTP has been sent to {user.email}.')
+                    return redirect('forgot_password')
+
+        # Optional: Resend a fresh OTP to the same email
+        elif action == 'resend_otp':
+            if not data or data.get('verified'):
+                return redirect('forgot_password')
+
+            user = User.objects.filter(email__iexact=data['email'], is_active=True).first()
+            if not user:
+                request.session.pop(session_key, None)
+                return redirect('forgot_password')
+
+            otp = str(secrets.randbelow(900000) + 100000)
+            data['otp'] = otp
+            data['expires_at'] = time.time() + 600
+            data['attempts'] = 0
+            request.session[session_key] = data
+
+            subject = 'Your New JobPortal Password Reset OTP'
+            body = (
+                f'Hi {user.get_full_name() or user.username},\n\n'
+                f'Your new OTP to reset your JobPortal password is: {otp}\n\n'
+                'This OTP will expire in 10 minutes.'
+            )
+            threading.Thread(
+                target=send_mail,
+                args=(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email]),
+                daemon=True,
+            ).start()
+
+            messages.success(request, f'A new OTP has been sent to {user.email}.')
+            return redirect('forgot_password')
+
+        # Step 2: Verify the OTP entered by the user
+        elif action == 'verify_otp':
+            if not data:
+                messages.warning(request, 'OTP expired. Please request a new one.')
+                return redirect('forgot_password')
+
+            entered_otp = request.POST.get('otp', '').strip()
+            if hmac.compare_digest(entered_otp, str(data['otp'])):
+                data['verified'] = True
+                data['expires_at'] = time.time() + 600
+                request.session[session_key] = data
+                messages.success(request, 'OTP verified! Enter your new password below.')
+                return redirect('forgot_password')
+
+            data['attempts'] = data.get('attempts', 0) + 1
+            if data['attempts'] >= 5:
+                request.session.pop(session_key, None)
+                messages.error(request, 'Too many wrong attempts. Please request a new OTP.')
+                return redirect('forgot_password')
+
+            request.session[session_key] = data
+            remaining = 5 - data['attempts']
+            error = f'Invalid OTP. {remaining} attempt(s) left.'
+            step = 'otp'
+
+        # Step 3: Save the new password after OTP verification
+        elif action == 'change_password':
+            if not data or not data.get('verified'):
+                messages.warning(request, 'Please verify your OTP first.')
+                return redirect('forgot_password')
+
+            password1 = request.POST.get('new_password1', '')
+            password2 = request.POST.get('new_password2', '')
+            user = User.objects.filter(email__iexact=data['email'], is_active=True).first()
+
+            if not user:
+                request.session.pop(session_key, None)
+                messages.error(request, 'Account not found. Please try again.')
+                return redirect('forgot_password')
+
+            if not password1 or not password2:
+                error = 'Please fill in both password fields.'
+                step = 'new_password'
+            elif password1 != password2:
+                error = 'Passwords do not match.'
+                step = 'new_password'
+            else:
+                try:
+                    validate_password(password1, user=user)
+                except ValidationError as exc:
+                    error = ' '.join(exc.messages)
+                    step = 'new_password'
+                else:
+                    user.set_password(password1)
+                    user.save(update_fields=['password'])
+                    request.session.pop(session_key, None)
+                    messages.success(request, 'Password changed successfully! Please log in.')
+                    return redirect('login')
+
+    return render(request, 'accounts/forgot_password.html', {
+        'step': step,
+        'error': error,
+        'entered_email': entered_email,
+        'reset_email': data.get('email', '') if data else '',
+    })

@@ -83,11 +83,16 @@
                                 {% endif %}
                             </div>
 
-                            {# Password input #}
+                            {# Password input with forgot password link #}
                             <div class="mb-4">
-                                <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold small text-dark">
-                                    <i class="bi bi-lock me-1 text-secondary"></i>Password
-                                </label>
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                    <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold small text-dark mb-0">
+                                        <i class="bi bi-lock me-1 text-secondary"></i>Password
+                                    </label>
+                                    <a href="{% url 'forgot_password' %}" class="small text-teal text-decoration-none fw-medium">
+                                        Forgot password?
+                                    </a>
+                                </div>
                                 {{ form.password }}
                                 {% if form.password.errors %}
                                     <div class="text-danger small mt-1">{{ form.password.errors|striptags }}</div>

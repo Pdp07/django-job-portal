@@ -16,4 +16,6 @@ urlpatterns = [
     path('seeker/experience/<int:pk>/delete/', views.delete_experience_view, name='delete_experience'),
     path('seeker/education/<int:pk>/delete/', views.delete_education_view, name='delete_education'),
     path('recruiter/profile/', views.recruiter_profile_view, name='recruiter_profile'),
+    # Forgot password 
+    path('forgot-password/', views.forgot_password_view, name='forgot_password'),
 ]
