@@ -1,17 +1,54 @@
 from django import forms
-from .models import Job, Application
+from django.db import IntegrityError
+from .models import Job, Application, Skill
 import os
 
+# Parse comma-separated skills, reuse existing skills case-insensitively, or create new ones
+def resolve_skills_from_csv(raw_skills):
+    if not raw_skills:
+        return []
+
+    max_len = Skill._meta.get_field('name').max_length or 50
+    resolved = []
+    seen = set()
+
+    for item in raw_skills.split(','):
+        clean_name = ' '.join(item.strip().split())
+        if not clean_name:
+            continue
+
+        clean_name = clean_name[:max_len]
+        key = clean_name.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+
+        skill = Skill.objects.filter(name__iexact=clean_name).first()
+        if not skill:
+            try:
+                skill = Skill.objects.create(name=clean_name)
+            except IntegrityError:
+                skill = Skill.objects.filter(name__iexact=clean_name).first()
+
+        if skill:
+            resolved.append(skill)
+
+    return resolved
 
 # Reusable form for creating and editing jobs or internships
 class JobForm(forms.ModelForm):
+    skills_input = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={'id': 'id_skills_input', 'data-skill-hidden': 'true'}),
+    )
+
     class Meta:
         model = Job
         fields = [
             'title', 'category', 'job_type', 'work_mode', 'location',
             'experience_required', 'openings', 'pay_period', 'min_pay',
             'max_pay', 'duration_months', 'has_ppo', 'deadline',
-            'skills_required', 'description',
+            'description',
         ]
         widgets = {
             'title': forms.TextInput(attrs={
@@ -33,13 +70,19 @@ class JobForm(forms.ModelForm):
             'duration_months': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'placeholder': 'e.g. 6'}),
             'has_ppo': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'deadline': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-            'skills_required': forms.CheckboxSelectMultiple(),
             'description': forms.Textarea(attrs={
                 'class': 'form-control',
                 'rows': 6,
                 'placeholder': 'Describe role responsibilities, requirements, and perks...',
             }),
         }
+
+    # Pre-populate existing job skills when editing a listing
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            existing_skills = self.instance.skills_required.order_by('name').values_list('name', flat=True)
+            self.fields['skills_input'].initial = ', '.join(existing_skills)
 
     # Cross-field validation for pay range, work mode, and internship fields
     def clean(self):
@@ -72,7 +115,28 @@ class JobForm(forms.ModelForm):
             self.add_error('openings', 'There must be at least 1 opening.')
 
         return cleaned_data
-    
+
+    # Sync resolved skills to ManyToMany relation for both commit=True and commit=False
+    def save(self, commit=True):
+        instance = super().save(commit=commit)
+        raw_skills = self.cleaned_data.get('skills_input', '')
+
+        def save_skills():
+            instance.skills_required.set(resolve_skills_from_csv(raw_skills))
+
+        if commit:
+            save_skills()
+        else:
+            old_save_m2m = self.save_m2m
+
+            def new_save_m2m():
+                old_save_m2m()
+                save_skills()
+
+            self.save_m2m = new_save_m2m
+
+        return instance
+        
 # Form for candidates applying to a job with either saved or newly uploaded resume
 class ApplicationForm(forms.ModelForm):
     use_profile_resume = forms.BooleanField(

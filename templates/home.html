@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {# Page title #}
-{% block title %}JobPortal - Find Your Dream Job or Internship{% endblock %}
+{% block title %}NexRole - Find Your Dream Job or Internship{% endblock %}
 
 {% block content %}
 
@@ -87,7 +87,7 @@
         </div>
     </section>
 
-    {# Live platform stats section (single compact row on mobile, spacious on tablet/desktop) #}
+    {# Live platform stats section #}
     <section class="py-4 py-md-5">
         <div class="container">
             <div class="row g-2 g-md-4">
@@ -147,7 +147,7 @@
                     <h2 class="fw-bold mb-1">Explore by Category</h2>
                     <p class="text-muted mb-0 small">Browse openings across popular domains</p>
                 </div>
-                <a href="href="{% url 'browse_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                <a href="{% url 'browse_jobs' %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
                     All Jobs <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -189,7 +189,7 @@
                     <h2 class="fw-bold mb-1">Latest Jobs & Internships</h2>
                     <p class="text-muted mb-0 small">Fresh opportunities posted recently</p>
                 </div>
-                <a href="href="{% url 'browse_jobs' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
+                <a href="{% url 'browse_jobs' %}" class="btn btn-dark-modern btn-sm rounded-pill px-3">
                     Browse All <i class="bi bi-arrow-right ms-1"></i>
                 </a>
             </div>
@@ -197,7 +197,7 @@
             <div class="row g-3 g-md-4">
                 {% for job in latest_jobs %}
                     <div class="col-12 col-md-6 col-lg-4">
-                        <div class="card hover-card bg-white p-3 p-md-4 h-100 d-flex flex-column">
+                        <div class="card hover-card position-relative bg-white p-3 p-md-4 h-100 d-flex flex-column">
                             {# Job type and work mode badges #}
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                 <span class="badge badge-teal rounded-pill px-3 py-2 fw-medium">
@@ -244,12 +244,12 @@
                                 {% endif %}
                             </div>
 
-                            {# Card footer with posted time and action button #}
+                            {# Card footer with posted time and detail link #}
                             <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
                                 <small class="text-muted">
                                     <i class="bi bi-calendar3 me-1"></i>{{ job.created_at|timesince }} ago
                                 </small>
-                                <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                <a href="{% url 'job_detail' job.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3 stretched-link">
                                     View Details
                                 </a>
                             </div>
@@ -272,11 +272,11 @@
         </div>
     </section>
 
-    {# How it works section (compact horizontal rows on mobile, 3-column grid on tablet/desktop) #}
+    {# How it works section #}
     <section class="py-4 py-md-5 bg-white border-top border-bottom">
         <div class="container">
             <div class="text-center mb-4 mb-md-5">
-                <h2 class="fw-bold mb-1 mb-md-2">How JobPortal Works</h2>
+                <h2 class="fw-bold mb-1 mb-md-2">How NexRole Works</h2>
                 <p class="text-muted small mb-0">Three simple steps to get hired or hire top talent</p>
             </div>
 

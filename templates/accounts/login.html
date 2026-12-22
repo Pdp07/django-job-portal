@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {# Page title #}
-{% block title %}Sign In - JobPortal{% endblock %}
+{% block title %}Sign In - NexRole{% endblock %}
 
 {% block content %}
 <div class="container py-3 py-md-5">
@@ -16,7 +16,9 @@
                         <div>
                             <div class="d-flex align-items-center gap-2 fs-4 fw-bold mb-4">
                                 <i class="bi bi-briefcase-fill text-teal"></i>
-                                <span>JobPortal</span>
+                                <span class="brand-wordmark fw-bold">
+                                    <span class="text-white">Nex</span><span class="text-teal">Role</span>
+                                </span>
                             </div>
 
                             <h3 class="fw-bold mb-3">Welcome Back</h3>
@@ -83,7 +85,7 @@
                                 {% endif %}
                             </div>
 
-                            {# Password input with forgot password link #}
+                            {# Password input with visibility toggle and forgot password link #}
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                                     <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold small text-dark mb-0">
@@ -93,7 +95,16 @@
                                         Forgot password?
                                     </a>
                                 </div>
-                                {{ form.password }}
+                                <div class="input-group">
+                                    {{ form.password }}
+                                    <button type="button"
+                                            class="btn btn-light border text-secondary px-3"
+                                            data-toggle-password="{{ form.password.id_for_label }}"
+                                            aria-label="Show password"
+                                            aria-pressed="false">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
                                 {% if form.password.errors %}
                                     <div class="text-danger small mt-1">{{ form.password.errors|striptags }}</div>
                                 {% endif %}
@@ -101,7 +112,7 @@
 
                             {# Submit button #}
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-dark-modern py-2 py-md-2 rounded-3 fw-semibold">
+                                <button type="submit" class="btn btn-dark-modern py-2 rounded-3 fw-semibold">
                                     <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
                                 </button>
                             </div>
@@ -119,6 +130,24 @@
         </div>
     </div>
 </div>
+
+{# Toggle password visibility #}
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+            const icon = btn.querySelector('i');
+            if (!input || !icon) return;
+
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            icon.classList.toggle('bi-eye', !isHidden);
+            icon.classList.toggle('bi-eye-slash', isHidden);
+            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            btn.setAttribute('aria-pressed', String(isHidden));
+        });
+    });
+</script>
 {% endblock %}
 
 {# Hide the default footer on this page #}

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {# Dynamic page title #}
-    <title>{% block title %}JobPortal - Find Jobs & Internships{% endblock %}</title>
+    <title>{% block title %}NexRole - Find Jobs & Internships{% endblock %}</title>
 
     {# Google Font: Plus Jakarta Sans #}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,9 +28,13 @@
     <nav class="navbar navbar-expand-lg navbar-light navbar-custom sticky-top py-2 py-lg-3">
         <div class="container">
             {# Brand logo with icon #}
-            <a class="navbar-brand fw-bold fs-4 text-dark d-flex align-items-center gap-2" href="{% url 'home' %}">
-                <i class="bi bi-briefcase-fill text-teal"></i>
-                <span>JobPortal</span>
+            <a class="navbar-brand brand-logo d-inline-flex align-items-center gap-2 text-decoration-none" href="{% url 'home' %}">
+                <span class="brand-mark d-inline-flex align-items-center justify-content-center flex-shrink-0">
+                    <i class="bi bi-briefcase-fill"></i>
+                </span>
+                <span class="brand-wordmark fw-bold">
+                    <span class="text-dark">Nex</span><span class="text-teal">Role</span>
+                </span>
             </a>
 
             {# Clean mobile menu toggle button #}
@@ -170,7 +174,10 @@
                 {# Brand info column #}
                 <div class="col-12 col-md-4">
                     <h5 class="fw-bold d-flex align-items-center gap-2 text-white">
-                        <i class="bi bi-briefcase-fill text-teal"></i>JobPortal
+                        <i class="bi bi-briefcase-fill text-teal"></i>
+                        <span class="brand-wordmark fw-bold">
+                            <span class="text-white">Nex</span><span class="text-teal">Role</span>
+                        </span>
                     </h5>
                     <p class="text-secondary small mt-2 mb-0">
                         A modern hiring platform connecting students, freshers, and experienced professionals with verified companies.
@@ -202,7 +209,9 @@
 
             <hr class="border-secondary my-3 my-md-4">
             <div class="text-center text-secondary small">
-                &copy; 2026 JobPortal. All rights reserved.
+                &copy; 2026 <span class="brand-wordmark fw-bold">
+                                <span class="text-white">Nex</span><span class="text-teal">Role</span>
+                            </span>. All rights reserved.
             </div>
         </div>
     </footer>

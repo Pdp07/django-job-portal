@@ -29,10 +29,9 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.getenv('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG')
 
 ALLOWED_HOSTS = []
-
 
 # Application definition
 
@@ -165,7 +164,7 @@ else:
 
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',
-    f'JobPortal <{_email_user}>' if _email_user else 'JobPortal <noreply@jobportal.local>',
+    f'NexRole <{_email_user}>' if _email_user else 'NexRole <noreply@jobportal.local>',
 )
 
 # For static files
@@ -199,7 +198,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'JobPortal API',
+    'TITLE': 'NexRole API',
     'VERSION': '1.0.0',
     'SWAGGER_UI_SETTINGS': {
         'deepLinking': False,

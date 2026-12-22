@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from .models import CandidateProfile, CompanyProfile, CustomUser, Education, Experience
-
+from jobs.forms import resolve_skills_from_csv
 
 # Form for registering a new user with role selection
 class UserRegisterForm(UserCreationForm):
@@ -67,12 +67,18 @@ class UserNameForm(forms.ModelForm):
 
 
 # Form for updating job seeker profile details, photo, skills, and resume
+# Form for updating job seeker profile details, photo, skills, and resume
 class CandidateProfileForm(forms.ModelForm):
+    skills_input = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={'id': 'id_skills_input', 'data-skill-hidden': 'true'}),
+    )
+
     class Meta:
         model = CandidateProfile
         fields = [
             'profile_pic', 'phone', 'location', 'bio', 'is_fresher',
-            'skills', 'resume', 'github_url', 'linkedin_url', 'portfolio_url',
+            'resume', 'github_url', 'linkedin_url', 'portfolio_url',
         ]
         widgets = {
             'profile_pic': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
@@ -80,13 +86,39 @@ class CandidateProfileForm(forms.ModelForm):
             'location': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Ahmedabad, Gujarat'}),
             'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Write a short summary about your background and career goals...'}),
             'is_fresher': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
-            'skills': forms.CheckboxSelectMultiple(),
             'resume': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf,.doc,.docx'}),
             'github_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://github.com/username'}),
             'linkedin_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://linkedin.com/in/username'}),
             'portfolio_url': forms.URLInput(attrs={'class': 'form-control', 'placeholder': 'https://yourportfolio.com'}),
         }
 
+    # Pre-populate existing candidate skills in the hidden tag input
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            existing_skills = self.instance.skills.order_by('name').values_list('name', flat=True)
+            self.fields['skills_input'].initial = ', '.join(existing_skills)
+
+    # Sync resolved skills to CandidateProfile ManyToMany relation on save
+    def save(self, commit=True):
+        instance = super().save(commit=commit)
+        raw_skills = self.cleaned_data.get('skills_input', '')
+
+        def save_skills():
+            instance.skills.set(resolve_skills_from_csv(raw_skills))
+
+        if commit:
+            save_skills()
+        else:
+            old_save_m2m = self.save_m2m
+
+            def new_save_m2m():
+                old_save_m2m()
+                save_skills()
+
+            self.save_m2m = new_save_m2m
+
+        return instance
 
 # Form to add work or internship experience
 class ExperienceForm(forms.ModelForm):

@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash, get_user_model
 from django.db.models import Count
-from jobs.models import Category, Job, Application
+from jobs.models import Category, Job, Application, Skill
 from .forms import (
     CandidateProfileForm,
     CompanyProfileForm,
@@ -77,7 +77,7 @@ def register_view(request):
         
             # Log the user in right after registration
             login(request, user)
-            messages.success(request, f'Welcome to JobPortal, {user.username}! Your account is ready.')
+            messages.success(request, f'Welcome to NexRole, {user.username}! Your account is ready.')
             # Redirect based on user role
             return get_role_redirect(user)
     else:
@@ -252,6 +252,7 @@ def seeker_profile_view(request):
         'experiences': profile.experiences.all(),
         'educations': profile.educations.all(),
         'active_tab': active_tab,
+        'all_skills': list(Skill.objects.order_by('name').values_list('name', flat=True)),
     }
     return render(request, 'accounts/seeker_profile.html', context)
 
@@ -379,10 +380,10 @@ def forgot_password_view(request):
                         'attempts': 0,
                     }
 
-                    subject = 'Your JobPortal Password Reset OTP'
+                    subject = 'Your NexRole Password Reset OTP'
                     body = (
                         f'Hi {user.get_full_name() or user.username},\n\n'
-                        f'Your OTP to reset your JobPortal password is: {otp}\n\n'
+                        f'Your OTP to reset your NexRole password is: {otp}\n\n'
                         'This OTP will expire in 10 minutes. '
                         'If you did not request this, please ignore this email.'
                     )
@@ -412,10 +413,10 @@ def forgot_password_view(request):
             data['attempts'] = 0
             request.session[session_key] = data
 
-            subject = 'Your New JobPortal Password Reset OTP'
+            subject = 'Your New NexRole Password Reset OTP'
             body = (
                 f'Hi {user.get_full_name() or user.username},\n\n'
-                f'Your new OTP to reset your JobPortal password is: {otp}\n\n'
+                f'Your new OTP to reset your NexRole password is: {otp}\n\n'
                 'This OTP will expire in 10 minutes.'
             )
             threading.Thread(

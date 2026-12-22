@@ -98,7 +98,12 @@ def post_job_view(request):
     else:
         form = JobForm()
 
-    return render(request, 'jobs/job_form.html', {'form': form, 'is_edit': False})
+    all_skills = list(Skill.objects.order_by('name').values_list('name', flat=True))
+    return render(request, 'jobs/job_form.html', {
+        'form': form,
+        'is_edit': False,
+        'all_skills': all_skills,
+    })
 
 
 # Edit an existing job owned by the logged-in recruiter
@@ -119,8 +124,13 @@ def edit_job_view(request, pk):
     else:
         form = JobForm(instance=job)
 
-    return render(request, 'jobs/job_form.html', {'form': form, 'job': job, 'is_edit': True})
-
+    all_skills = list(Skill.objects.order_by('name').values_list('name', flat=True))
+    return render(request, 'jobs/job_form.html', {
+        'form': form,
+        'job': job,
+        'is_edit': True,
+        'all_skills': all_skills,
+    })
 
 # Close or reopen a job opening safely via POST
 @login_required

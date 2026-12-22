@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {# Page title #}
-{% block title %}Create Account - JobPortal{% endblock %}
+{% block title %}Create Account - NexRole{% endblock %}
 
 {% block content %}
 <div class="container py-3 py-md-5">
@@ -16,7 +16,9 @@
                         <div>
                             <div class="d-flex align-items-center gap-2 fs-4 fw-bold mb-4">
                                 <i class="bi bi-briefcase-fill text-teal"></i>
-                                <span>JobPortal</span>
+                                <span class="brand-wordmark fw-bold">
+                                    <span class="text-white">Nex</span><span class="text-teal">Role</span>
+                                </span>
                             </div>
 
                             <h3 class="fw-bold mb-3">Launch Your Career or Hire Top Talent</h3>
@@ -135,13 +137,22 @@
                                 </div>
                             </div>
 
-                            {# Password and confirm password inputs #}
+                            {# Password and confirm password inputs with visibility toggle #}
                             <div class="row g-3 mb-4">
                                 <div class="col-12 col-sm-6">
                                     <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold small text-dark">
                                         <i class="bi bi-lock me-1 text-secondary"></i>Password
                                     </label>
-                                    {{ form.password1 }}
+                                    <div class="input-group">
+                                        {{ form.password1 }}
+                                        <button type="button"
+                                                class="btn btn-light border text-secondary px-3"
+                                                data-toggle-password="{{ form.password1.id_for_label }}"
+                                                aria-label="Show password"
+                                                aria-pressed="false">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
                                     {% if form.password1.errors %}
                                         <div class="text-danger small mt-1">{{ form.password1.errors|striptags }}</div>
                                     {% endif %}
@@ -151,7 +162,16 @@
                                     <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold small text-dark">
                                         <i class="bi bi-shield-lock me-1 text-secondary"></i>Confirm Password
                                     </label>
-                                    {{ form.password2 }}
+                                    <div class="input-group">
+                                        {{ form.password2 }}
+                                        <button type="button"
+                                                class="btn btn-light border text-secondary px-3"
+                                                data-toggle-password="{{ form.password2.id_for_label }}"
+                                                aria-label="Show confirm password"
+                                                aria-pressed="false">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
                                     {% if form.password2.errors %}
                                         <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
                                     {% endif %}
@@ -178,6 +198,24 @@
         </div>
     </div>
 </div>
+
+{# Toggle password visibility for password and confirm password fields #}
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+            const icon = btn.querySelector('i');
+            if (!input || !icon) return;
+
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            icon.classList.toggle('bi-eye', !isHidden);
+            icon.classList.toggle('bi-eye-slash', isHidden);
+            btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            btn.setAttribute('aria-pressed', String(isHidden));
+        });
+    });
+</script>
 {% endblock %}
 
 {# Hide the default footer on this page #}

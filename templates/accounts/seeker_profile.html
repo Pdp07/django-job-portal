@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {# Page title #}
-{% block title %}My Profile & Settings - JobPortal{% endblock %}
+{% block title %}My Profile & Settings - NexRole{% endblock %}
 
 {% block content %}
 <div class="container py-3 py-md-5">
@@ -197,27 +198,39 @@
                                 </label>
                             </div>
 
-                            {# Skills multi-checkbox selection #}
+                            {# Hybrid skill selector: pick existing skills or add custom ones #}
                             <div class="mb-3">
-                                <label class="form-label fw-semibold small">Skills</label>
-                                <div class="border rounded-3 p-3 bg-light" style="max-height: 160px; overflow-y: auto;">
-                                    <div class="row g-2">
-                                        {% for checkbox in profile_form.skills %}
-                                            <div class="col-6 col-sm-4">
-                                                <div class="form-check small">
-                                                    {{ checkbox.tag }}
-                                                    <label class="form-check-label" for="{{ checkbox.id_for_label }}">
-                                                        {{ checkbox.choice_label }}
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        {% empty %}
-                                            <div class="col-12 text-muted small">
-                                                No skills added in Admin Panel yet.
-                                            </div>
-                                        {% endfor %}
+                                <label for="seeker-skill-text" class="form-label fw-semibold small">Skills</label>
+                                <div class="skill-picker-box" data-skill-picker data-skills-source="available-skills-data">
+                                    {{ profile_form.skills_input }}
+
+                                    <div class="d-flex flex-wrap gap-2 mb-2" data-skill-chips></div>
+                                    <div class="text-muted small mb-2" data-skill-empty>
+                                        No skills selected yet. Type a skill below and press Enter or tap Add.
+                                    </div>
+
+                                    <div class="position-relative">
+                                        <div class="input-group input-group-sm">
+                                            <input type="text"
+                                                   id="seeker-skill-text"
+                                                   class="form-control bg-white"
+                                                   placeholder="e.g. Python, React, Figma, Excel..."
+                                                   autocomplete="off"
+                                                   enterkeyhint="done"
+                                                   data-skill-input>
+                                            <button type="button" class="btn btn-dark-modern px-3 fw-medium" data-skill-add>
+                                                <i class="bi bi-plus-lg me-1"></i>Add
+                                            </button>
+                                        </div>
+                                        <div class="skill-suggestions d-none" data-skill-suggestions></div>
+                                    </div>
+
+                                    <div class="mt-2 pt-2 border-top d-none" data-skill-quick-wrap>
+                                        <div class="text-muted mb-1" style="font-size: 0.75rem;">Quick suggestions:</div>
+                                        <div class="d-flex flex-wrap gap-1" data-skill-quick-picks></div>
                                     </div>
                                 </div>
+                                <div class="form-text small">Separate multiple skills with commas or press Enter. New skills are saved automatically.</div>
                             </div>
 
                             {# Social URLs #}
@@ -463,12 +476,17 @@
         </div>
     </div>
 </div>
+{{ all_skills|json_script:"available-skills-data" }}
+<script src="{% static 'js/skill_input.js' %}"></script>
+
 {% endblock %}
 
 {% block footer %}
 <footer class="border-top bg-white py-3 mt-auto">
     <div class="container text-center text-muted small">
-        &copy; 2026 JobPortal &middot; Job Seeker Profile
+        &copy; 2026 <span class="brand-wordmark fw-bold">
+                        <span class="text-dark">Nex</span><span class="text-teal">Role</span>
+                    </span> &middot; Job Seeker Profile
     </div>
 </footer>
 {% endblock %}

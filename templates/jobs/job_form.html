@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}{% if is_edit %}Edit Job{% else %}Post a Job{% endif %} - JobPortal{% endblock %}
+{% block title %}{% if is_edit %}Edit Job{% else %}Post a Job{% endif %} - NexRole{% endblock %}
 
 {% block content %}
 <div class="container py-3 py-md-5">
@@ -132,25 +133,37 @@
                         <h6 class="fw-bold text-uppercase small text-teal mb-3">3. Skills & Description</h6>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold small">Required Skills</label>
-                            <div class="border rounded-3 p-3 bg-light" style="max-height: 170px; overflow-y: auto;">
-                                <div class="row g-2">
-                                    {% for checkbox in form.skills_required %}
-                                        <div class="col-6 col-sm-4 col-md-3">
-                                            <div class="form-check small">
-                                                {{ checkbox.tag }}
-                                                <label class="form-check-label" for="{{ checkbox.id_for_label }}">
-                                                    {{ checkbox.choice_label }}
-                                                </label>
-                                            </div>
-                                        </div>
-                                    {% empty %}
-                                        <div class="col-12 text-muted small">
-                                            No skills added yet. Add skills from Django Admin to tag roles.
-                                        </div>
-                                    {% endfor %}
+                            <label for="job-skill-text" class="form-label fw-semibold small">Required Skills</label>
+                            <div class="skill-picker-box" data-skill-picker data-skills-source="available-skills-data">
+                                {{ form.skills_input }}
+
+                                <div class="d-flex flex-wrap gap-2 mb-2" data-skill-chips></div>
+                                <div class="text-muted small mb-2" data-skill-empty>
+                                    No skills added yet. Type a required skill below and press Enter or tap Add.
+                                </div>
+
+                                <div class="position-relative">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text"
+                                               id="job-skill-text"
+                                               class="form-control bg-white"
+                                               placeholder="e.g. Django, SQL, UI/UX, AutoCAD..."
+                                               autocomplete="off"
+                                               enterkeyhint="done"
+                                               data-skill-input>
+                                        <button type="button" class="btn btn-dark-modern px-3 fw-medium" data-skill-add>
+                                            <i class="bi bi-plus-lg me-1"></i>Add
+                                        </button>
+                                    </div>
+                                    <div class="skill-suggestions d-none" data-skill-suggestions></div>
+                                </div>
+
+                                <div class="mt-2 pt-2 border-top d-none" data-skill-quick-wrap>
+                                    <div class="text-muted mb-1" style="font-size: 0.75rem;">Quick suggestions:</div>
+                                    <div class="d-flex flex-wrap gap-1" data-skill-quick-picks></div>
                                 </div>
                             </div>
+                            <div class="form-text small">Pick from suggestions or type any custom skill — new skills are created automatically.</div>
                         </div>
 
                         <div class="mb-4">
@@ -201,12 +214,17 @@
         syncFormFields();
     })();
 </script>
+{{ all_skills|json_script:"available-skills-data" }}
+<script src="{% static 'js/skill_input.js' %}"></script>
+
 {% endblock %}
 
 {% block footer %}
 <footer class="border-top bg-white py-3 mt-auto">
     <div class="container text-center text-muted small">
-        &copy; 2026 JobPortal &middot; Recruiter Workspace
+        &copy; 2026 <span class="brand-wordmark fw-bold">
+                        <span class="text-dark">Nex</span><span class="text-teal">Role</span>
+                    </span> &middot; Recruiter Workspace
     </div>
 </footer>
 {% endblock %}

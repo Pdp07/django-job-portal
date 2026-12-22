@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ job.title }} - JobPortal{% endblock %}
+{% block title %}{{ job.title }} - NexRole{% endblock %}
 
 {% block content %}
 <div class="container py-3 py-md-5">
@@ -13,9 +13,9 @@
     </div>
 
     <div class="row g-4">
-        {# Left Column: Full Job & Company Details #}
+        {# Left column: Full job and company details #}
         <div class="col-lg-8">
-            {# Hero Header Card #}
+            {# Hero header card #}
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
                 <div class="auth-panel text-white p-3 p-sm-4 p-md-5">
                     <div class="d-flex align-items-start gap-3 gap-md-4">
@@ -53,7 +53,7 @@
                     </div>
                 </div>
 
-                {# Key Role Highlights Grid #}
+                {# Key role highlights grid #}
                 <div class="card-body p-3 p-sm-4">
                     <div class="row g-3 pb-4 border-bottom">
                         <div class="col-6 col-sm-4">
@@ -104,7 +104,7 @@
                         </div>
                     </div>
 
-                    {# Required Skills #}
+                    {# Required skills #}
                     {% if job.skills_required.all %}
                         <div class="py-4 border-bottom">
                             <h6 class="fw-bold mb-2">Required Skills</h6>
@@ -118,7 +118,7 @@
                         </div>
                     {% endif %}
 
-                    {# Full Description #}
+                    {# Full description #}
                     <div class="pt-4">
                         <h6 class="fw-bold mb-2">Role Description</h6>
                         <div class="text-secondary small lh-lg">
@@ -128,7 +128,7 @@
                 </div>
             </div>
 
-            {# About Company Card #}
+            {# About company card #}
             {% if job.recruiter.company_profile %}
                 <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -164,7 +164,7 @@
             {% endif %}
         </div>
 
-        {# Right Column: Apply with Resume & Bookmark Panel #}
+        {# Right column: Apply with resume and bookmark panel #}
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm rounded-4 p-3 p-sm-4 sticky-lg-top" style="top: 90px;">
                 <h5 class="fw-bold mb-1">Apply for this Role</h5>
@@ -320,14 +320,14 @@
         </div>
     </div>
 
-    {# Similar Openings Section #}
+    {# Similar openings section #}
     {% if similar_jobs %}
         <div class="mt-5">
             <h5 class="fw-bold mb-3">Similar Openings</h5>
             <div class="row g-3">
                 {% for sjob in similar_jobs %}
                     <div class="col-12 col-md-4">
-                        <div class="card hover-card bg-white p-3 h-100 d-flex flex-column">
+                        <div class="card hover-card position-relative bg-white p-3 h-100 d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                                 <span class="badge badge-teal rounded-pill px-2 py-1 fw-medium">{{ sjob.get_job_type_display }}</span>
                                 <span class="badge bg-light text-secondary border rounded-pill px-2 py-1">{{ sjob.get_work_mode_display }}</span>
@@ -338,7 +338,7 @@
                                 &middot; {{ sjob.location|default:"Remote" }}
                             </small>
                             <div class="mt-auto">
-                                <a href="{% url 'job_detail' sjob.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3">
+                                <a href="{% url 'job_detail' sjob.pk %}" class="btn btn-outline-dark-modern btn-sm rounded-pill px-3 stretched-link">
                                     View Details
                                 </a>
                             </div>
