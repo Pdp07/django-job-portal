@@ -10,28 +10,28 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-from pathlib import Path
-from dotenv import load_dotenv
 from datetime import timedelta
 import os
+from pathlib import Path
+import dj_database_url
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from the project root .env file
+# Load environment variables from the project root .env without overriding host env vars
 load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Keep the secret key private in .env (do not hardcode it in settings.py)
+# Keep the secret key private in environment variables (never hardcode it)
 SECRET_KEY = os.getenv('SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
+# Safe-by-default: enable debug only when explicitly set to 'true'
 DEBUG = os.getenv('DEBUG', 'False').strip().lower() == 'true'
 
-# For security
+# Environment-driven host and CSRF allowlists
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
@@ -54,68 +54,79 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-# Custom admin route (defaults to 'admin/' locally; override in production .env)
-ADMIN_URL = os.getenv('ADMIN_URL', 'admin/')
+# Custom admin route (defaults to 'admin/' locally; override in production env vars)
+ADMIN_URL = (os.getenv('ADMIN_URL') or 'admin/').strip().lstrip('/')
 if not ADMIN_URL.endswith('/'):
-    ADMIN_URL += '/' 
+    ADMIN_URL += '/'
 
 # Allow same-origin iframes so recruiters can preview PDF resumes inline
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 SILENCED_SYSTEM_CHECKS = ['security.W019']
 
+
 # Application definition
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "django.contrib.staticfiles",
-    # Third party apps
-    "rest_framework",
-    "drf_spectacular",
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    # Third-party apps
+    'rest_framework',
+    'drf_spectacular',
     # Local apps
-    "accounts",
-    "jobs",
-    "api"
+    'accounts',
+    'jobs',
+    'api',
 ]
 
 MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
-    "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.common.CommonMiddleware",
-    "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = "job_portal.urls"
+ROOT_URLCONF = 'job_portal.urls'
 
 TEMPLATES = [
     {
-        "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [ BASE_DIR / "templates"],
-        "APP_DIRS": True,
-        "OPTIONS": {
-            "context_processors": [
-                "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
-                "django.contrib.messages.context_processors.messages",
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = "job_portal.wsgi.application"
+WSGI_APPLICATION = 'job_portal.wsgi.application'
 
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# Uses PostgreSQL when DB_NAME is set in .env, otherwise falls back to SQLite
-if os.getenv('DB_NAME'):
+# Priority: DATABASE_URL (production/Neon) -> local PostgreSQL -> SQLite fallback
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
+    }
+elif os.getenv('DB_NAME'):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
@@ -134,21 +145,22 @@ else:
         }
     }
 
+
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
     },
     {
-        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
     },
     {
-        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
     },
     {
-        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
 
@@ -156,34 +168,47 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = "UTC"
+TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
+# Static and media files (CSS, JavaScript, Images, Resumes)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Storage backends (WhiteNoise serves compressed static assets in production)
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-
-# Read email settings from .env (falls back to console backend if .env is missing)
-_email_backend = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
-_email_host = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
-_email_port = int(os.getenv('EMAIL_PORT', '587'))
-_email_use_tls = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
-_email_user = os.getenv('EMAIL_HOST_USER', '')
+_email_backend = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend').strip()
+_email_host = os.getenv('EMAIL_HOST', 'smtp.gmail.com').strip()
+_email_port = int(os.getenv('EMAIL_PORT') or '587')
+_email_use_tls = os.getenv('EMAIL_USE_TLS', 'True').strip().lower() == 'true'
+_email_user = os.getenv('EMAIL_HOST_USER', '').strip()
 _email_password = os.getenv('EMAIL_HOST_PASSWORD', '')
 
-# Pass SMTP options only when using the SMTP backend (console backend does not accept them)
+# Pass SMTP options only for the SMTP backend (console backend rejects extra options)
 if _email_backend == 'django.core.mail.backends.smtp.EmailBackend':
     MAILERS = {
         'default': {
@@ -204,7 +229,7 @@ else:
         },
     }
 
-# Expose sender email for dynamic "Company via NexRole" headers
+# Expose sender address separately (Django 6.1 disallows EMAIL_HOST_USER with MAILERS)
 MAIL_SENDER_ADDRESS = _email_user
 
 DEFAULT_FROM_EMAIL = os.getenv(
@@ -212,17 +237,11 @@ DEFAULT_FROM_EMAIL = os.getenv(
     f'NexRole <{_email_user}>' if _email_user else 'NexRole <noreply@nexrole.local>',
 )
 
-# For static files
-STATIC_URL = "static/"
-STATICFILES_DIRS = [ BASE_DIR / "static"]
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
-
+# Authentication & custom user model
 AUTH_USER_MODEL = 'accounts.CustomUser'
-
-# Redirect unauthenticated users to the custom login page
 LOGIN_URL = 'login'
+
 
 # Django REST Framework configuration (JWT-only avoids CSRF conflicts in Swagger UI)
 REST_FRAMEWORK = {
@@ -232,7 +251,6 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 10,
-    # For Security
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
         'rest_framework.throttling.UserRateThrottle',
