@@ -63,7 +63,7 @@ Interactive documentation and live testing are available at **`/api/docs/`**.
 | **Seeker** | `POST` | `/api/jobs/<id>/save/` | Seeker (JWT) | Toggle save/unsave bookmark on an active job |
 | **Seeker** | `POST` | `/api/jobs/<id>/apply/` | Seeker (JWT) | Apply with resume file upload or `use_profile_resume=true` |
 | **Seeker** | `GET` | `/api/my-applications/` | Seeker (JWT) | List submitted applications (supports `?status=` filter) |
-| **Recruiter** | `GET` / `POST` | `/api/recruiter/jobs/` | Recruiter (JWT) | List recruiter's posted jobs or create a new job |
+| **Recruiter** | GET / PUT / PATCH | /api/recruiter/jobs/<id>/ | Owner Recruiter (JWT) | Retrieve or update recruiter's own job opening |
 | **Recruiter** | `GET` | `/api/recruiter/applicants/` | Recruiter (JWT) | List applicants for own jobs (`?job=`, `?status=`) |
 | **Recruiter** | `PATCH` | `/api/recruiter/applicants/<id>/status/` | Owner Recruiter (JWT) | Update applicant status and recruiter note |
 

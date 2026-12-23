@@ -1,16 +1,17 @@
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+
 from accounts.models import CandidateProfile, CustomUser
 from jobs.models import Application, Job
-from .permissions import IsSeeker, IsRecruiter
-from drf_spectacular.utils import extend_schema
+from .permissions import IsRecruiter, IsSeeker
 from .serializers import (
     ApplicationSerializer,
     ApplicationStatusUpdateSerializer,
@@ -20,7 +21,8 @@ from .serializers import (
     SaveJobResponseSerializer,
 )
 
-# 1. Login API: Email/Username + Password check and give JWT Token 
+
+# Authenticate active users via email or username and issue JWT token pair
 class LoginAPIView(APIView):
     permission_classes = [AllowAny]
     serializer_class = LoginSerializer
@@ -43,7 +45,6 @@ class LoginAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # User verify successfully -> JWT access & create refresh token 
         refresh = RefreshToken.for_user(user)
         return Response({
             'access': str(refresh.access_token),
@@ -53,7 +54,7 @@ class LoginAPIView(APIView):
         })
 
 
-# 2. Jobs List API: All active jobs (+ optional ?q= search)
+# List all active job openings with optional keyword search (?q=)
 class JobListAPIView(generics.ListAPIView):
     permission_classes = [AllowAny]
     serializer_class = JobSerializer
@@ -68,7 +69,7 @@ class JobListAPIView(generics.ListAPIView):
         return qs
 
 
-# 3. Single Job Detail API
+# Retrieve public details for a single active job opening
 class JobDetailAPIView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
     serializer_class = JobSerializer
@@ -76,7 +77,8 @@ class JobDetailAPIView(generics.RetrieveAPIView):
         'recruiter', 'recruiter__company_profile'
     )
 
-# 4. Save / Unsave Job API (JWT + Seeker only)
+
+# Toggle bookmark status on an active job for the authenticated job seeker
 @extend_schema(request=None, responses=SaveJobResponseSerializer)
 class ToggleSaveJobAPIView(APIView):
     permission_classes = [IsAuthenticated, IsSeeker]
@@ -106,7 +108,7 @@ class ToggleSaveJobAPIView(APIView):
         })
 
 
-# 5. Apply to Job API with resume upload or profile resume fallback (JWT + Seeker only)
+# Submit a job application using an uploaded resume or the saved profile resume
 class ApplyJobAPIView(APIView):
     permission_classes = [IsAuthenticated, IsSeeker]
     parser_classes = [MultiPartParser, FormParser]
@@ -159,7 +161,7 @@ class ApplyJobAPIView(APIView):
         return Response(output.data, status=status.HTTP_201_CREATED)
 
 
-# 6. My Applications List API with optional ?status= filter (JWT + Seeker only)
+# List the authenticated job seeker's submitted applications with optional ?status= filter
 class MyApplicationsListAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated, IsSeeker]
     serializer_class = ApplicationSerializer
@@ -174,7 +176,8 @@ class MyApplicationsListAPIView(generics.ListAPIView):
             qs = qs.filter(status=status_filter)
         return qs
 
-# 7. Recruiter Jobs API: List own jobs and post a new job (JWT + Recruiter only)
+
+# List the authenticated recruiter's posted jobs or create a new job opening
 class RecruiterJobListCreateAPIView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated, IsRecruiter]
     serializer_class = JobSerializer
@@ -188,7 +191,19 @@ class RecruiterJobListCreateAPIView(generics.ListCreateAPIView):
         serializer.save(recruiter=self.request.user)
 
 
-# 8. Recruiter Applicants API: List applicants for own jobs with optional filters (JWT + Recruiter only)
+# Retrieve or update a single job opening owned by the authenticated recruiter
+class RecruiterJobDetailAPIView(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsAuthenticated, IsRecruiter]
+    serializer_class = JobSerializer
+
+    def get_queryset(self):
+        # Scope queryset to the logged-in recruiter so other recruiters' jobs return 404
+        return Job.objects.filter(recruiter=self.request.user).select_related(
+            'recruiter', 'recruiter__company_profile'
+        )
+
+
+# List applicants for the authenticated recruiter's jobs with optional ?job= and ?status= filters
 class RecruiterApplicantsListAPIView(generics.ListAPIView):
     permission_classes = [IsAuthenticated, IsRecruiter]
     serializer_class = ApplicationSerializer
@@ -213,7 +228,7 @@ class RecruiterApplicantsListAPIView(generics.ListAPIView):
         return qs
 
 
-# 9. Update Applicant Status & Recruiter Note API (JWT + Owning Recruiter only)
+# Update an applicant's hiring status and recruiter note for a recruiter-owned job
 class ApplicationStatusUpdateAPIView(generics.UpdateAPIView):
     permission_classes = [IsAuthenticated, IsRecruiter]
     serializer_class = ApplicationStatusUpdateSerializer

@@ -38,8 +38,8 @@ class JobSerializer(serializers.ModelSerializer):
         return company.company_name if company and company.company_name else obj.recruiter.username
 
     def validate(self, attrs):
-        min_pay = attrs.get('min_pay')
-        max_pay = attrs.get('max_pay')
+        min_pay = attrs.get('min_pay', self.instance.min_pay if self.instance else None)
+        max_pay = attrs.get('max_pay', self.instance.max_pay if self.instance else None)
         if min_pay is not None and max_pay is not None and min_pay > max_pay:
             raise serializers.ValidationError({'max_pay': 'max_pay must be greater than or equal to min_pay.'})
         return attrs

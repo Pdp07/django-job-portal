@@ -19,6 +19,7 @@ urlpatterns = [
 
     # Protected Recruiter Endpoints
     path('recruiter/jobs/', views.RecruiterJobListCreateAPIView.as_view(), name='api_recruiter_jobs'),
+    path('recruiter/jobs/<int:pk>/', views.RecruiterJobDetailAPIView.as_view(), name='api_recruiter_job_detail'),
     path('recruiter/applicants/', views.RecruiterApplicantsListAPIView.as_view(), name='api_recruiter_applicants'),
     path('recruiter/applicants/<int:pk>/status/', views.ApplicationStatusUpdateAPIView.as_view(), name='api_update_application_status'),
 ]

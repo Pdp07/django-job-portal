@@ -16,6 +16,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.http import JsonResponse
+from email.utils import formataddr
 
 # Restrict access to recruiters only
 def is_recruiter(user):
@@ -401,10 +402,18 @@ def send_status_email(application):
         company_name = application.job.recruiter.username
 
     candidate_name = candidate.get_full_name() or candidate.username
+    recruiter_email = (application.job.recruiter.email or "").strip()
 
     subject = f"Application Update: {application.job.title} at {company_name}"
-    from_email = settings.DEFAULT_FROM_EMAIL
+    sender_email = getattr(settings, "MAIL_SENDER_ADDRESS", "")
+    from_email = (
+        formataddr((f"{company_name} via NexRole", sender_email))
+        if sender_email
+        else settings.DEFAULT_FROM_EMAIL
+    )
+    
     recipient_list = [candidate.email]
+    reply_to = [recruiter_email] if recruiter_email else None
 
     html_content = render_to_string("emails/status_update_email.html", {
         "candidate_name": candidate_name,
@@ -420,16 +429,22 @@ def send_status_email(application):
         f"at {company_name} has been updated to {application.get_status_display()}."
     )
 
-    msg = EmailMultiAlternatives(subject, text_content, from_email, recipient_list)
+    msg = EmailMultiAlternatives(
+        subject=subject,
+        body=text_content,
+        from_email=from_email,
+        to=recipient_list,
+        reply_to=reply_to,
+    )
     msg.attach_alternative(html_content, "text/html")
 
     # Dispatch email asynchronously so bulk status updates do not block the browser
     threading.Thread(
         target=msg.send,
+        kwargs={"fail_silently": True},
         daemon=True,
     ).start()
-
-
+    
 # Recruiter Applicants Hub with job, status, skill, experience filters, and pagination
 @login_required
 def recruiter_applicants_view(request):

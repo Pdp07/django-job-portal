@@ -174,9 +174,12 @@ else:
         },
     }
 
+# Expose sender email for dynamic "Company via NexRole" headers
+MAIL_SENDER_ADDRESS = _email_user
+
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',
-    f'NexRole <{_email_user}>' if _email_user else 'NexRole <noreply@jobportal.local>',
+    f'NexRole <{_email_user}>' if _email_user else 'NexRole <noreply@nexrole.local>',
 )
 
 # For static files
