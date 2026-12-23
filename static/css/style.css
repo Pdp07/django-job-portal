@@ -99,6 +99,7 @@ body {
 .navbar-custom {
     background-color: #ffffff;
     border-bottom: 1px solid #e2e8f0;
+    z-index: 1030;
 }
 
 .nav-link {
@@ -350,3 +351,16 @@ body {
     }
 }
 
+/* Desktop sticky filter sidebar (stays below navbar, keeps mobile offcanvas untouched) */
+@media (min-width: 992px) {
+    .filters-sticky-panel {
+        position: sticky;
+        top: 88px;
+        z-index: 10;
+    }
+
+    .filters-sticky-panel .filters-card {
+        max-height: calc(100vh - 104px);
+        overflow-y: auto;
+    }
+}
