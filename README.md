@@ -2,8 +2,8 @@
 
 A full-stack, role-based hiring platform built with **Django 6.1**, **PostgreSQL**, **Bootstrap 5**, and **Django REST Framework (DRF)**. NexRole separates **Job Seeker** and **Recruiter** workflows, includes a recruiter mini-ATS with inline PDF resume preview and bulk status updates, features a hybrid tag/chip skill picker with live autocomplete and auto-creation, sends asynchronous HTML emails with recruiter `Reply-To` headers via Gmail SMTP, supports a 3-step email OTP password reset flow, and exposes JWT-secured REST APIs with interactive **Swagger / OpenAPI documentation**.
 
-> **Live Demo:** `[Add Live URL after deployment]`  
-> **Swagger API Docs:** `[Add Live URL]/api/docs/`
+> **Live Demo:** `https://nexrole.onrender.com`  
+> **Swagger API Docs:** `https://nexrole.onrender.com/api/docs/`
 
 ---
 
