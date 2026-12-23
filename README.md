@@ -45,7 +45,7 @@ A full-stack, role-based hiring platform built with **Django 6.1**, **Bootstrap 
 | **REST API** | Django REST Framework (DRF), SimpleJWT, drf-spectacular (Swagger / OpenAPI) |
 | **Frontend** | HTML5, CSS3, Bootstrap 5, Bootstrap Icons, JavaScript (ES6+ / Fetch API) |
 | **Email & Config** | Gmail SMTP (`MAILERS`), `threading`, `python-dotenv` |
-| **Database** | SQLite (Development) — ready for PostgreSQL in production |
+| **Database** | PostgreSQL (with SQLite fallback for local development) |
 
 ---
 
