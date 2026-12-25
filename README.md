@@ -167,15 +167,6 @@ python manage.py seed_data
 python manage.py seed_data --clear
 ```
 
-**Password for all seeded accounts:** `Password@123`
-
-| Role | Email | Suggested Test Flow |
-| :--- | :--- | :--- |
-| **Recruiter 1** | `hr.techvibe@nexrole.demo` | Dashboard, applicant filters, inline PDF preview, bulk status updates |
-| **Recruiter 2** | `careers.finspark@nexrole.demo` | Ownership security check against Recruiter 1's jobs |
-| **Seeker (Fresher)** | `aarav_dev@nexrole.demo` | Browse jobs, saved jobs, my applications, Swagger JWT flow |
-| **Seeker (Experienced)** | `kabir_fs@nexrole.demo` | Experience/education profile and saved resume apply flow |
-
 *(Tip: Keep `EMAIL_BACKEND` set to `console.EmailBackend` when running bulk status updates against `@nexrole.demo` addresses so emails print in the terminal instead of bouncing.)*
 
 ---
